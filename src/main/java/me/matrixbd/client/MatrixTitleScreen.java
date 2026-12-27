@@ -13,7 +13,7 @@ import net.minecraft.resources.Identifier;
 public class MatrixTitleScreen extends Screen {
     private static final Identifier LOGO =
             Identifier.fromNamespaceAndPath("matrixbdclient", "logo.png");
-    private static final String[] LABELS = {"Singleplayer", "Multiplayer", "Options", "Quit Game"};
+    private static final String[] LABELS = {"Singleplayer", "Multiplayer"};
     private static final int BUTTON_WIDTH = 180;
     private static final int BUTTON_HEIGHT = 22;
 
@@ -44,14 +44,10 @@ public class MatrixTitleScreen extends Screen {
         g.blit(RenderPipelines.GUI_TEXTURED, LOGO, cx - 36, top, 0.0f, 0.0f, 72, 72, 72, 72);
 
         for (int i = 0; i < LABELS.length; i++) {
-            boolean hover = over(mouseX, mouseY, i);
-            int x = buttonX();
-            int y = buttonY(i);
-            g.fill(x, y, x + BUTTON_WIDTH, y + BUTTON_HEIGHT, hover ? 0xD0202848 : 0xA0101020);
-            g.fill(x, y + BUTTON_HEIGHT - 2, x + BUTTON_WIDTH, y + BUTTON_HEIGHT,
-                    hover ? 0xFF00E5FF : 0x60808090);
-            g.text(font, LABELS[i], cx - font.width(LABELS[i]) / 2, y + 7, 0xFFFFFFFF);
+            Ui.button(g, font, buttonX(), buttonY(i), BUTTON_WIDTH, BUTTON_HEIGHT, LABELS[i], mouseX, mouseY);
         }
+        Ui.button(g, font, width - 24, 6, 18, 18, "X", mouseX, mouseY);
+        Ui.button(g, font, width / 2 - 35, height - 26, 70, 18, "Options", mouseX, mouseY);
         g.text(font, "Matrix BD Client 1.0", 6, height - 12, 0x90FFFFFF);
     }
 
@@ -66,11 +62,11 @@ public class MatrixTitleScreen extends Screen {
                 minecraft.gui.setScreen(new JoinMultiplayerScreen(this));
                 return true;
             }
-            if (over(event.x(), event.y(), 2)) {
+            if (Ui.in(event.x(), event.y(), width / 2 - 35, height - 26, 70, 18)) {
                 minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options, false));
                 return true;
             }
-            if (over(event.x(), event.y(), 3)) {
+            if (Ui.in(event.x(), event.y(), width - 24, 6, 18, 18)) {
                 minecraft.stop();
                 return true;
             }

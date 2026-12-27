@@ -2,31 +2,60 @@ package me.matrixbd.client;
 
 import net.fabricmc.loader.api.FabricLoader;
 
-import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
+/** Every feature. hud = it has a box on screen that can be moved. */
 public enum Mod {
-    FPS("FPS Display", true),
-    PING("Ping Display", true),
-    CPS("CPS Counter", true),
-    COORDINATES("Coordinates", true),
-    DIRECTION("Direction", true),
-    KEYSTROKES("Keystrokes", true),
-    ARMOR("Armor Display", true),
-    AUTO_SPRINT("Auto Sprint", false),
-    CLOCK("Clock", false),
-    MEMORY("RAM Usage", false);
+    NAME("Client Name", "HUD", true, 4, 4),
+    FPS("FPS", "HUD", true, 4, 24),
+    PING("Ping", "HUD", true, 4, 38),
+    CPS("CPS", "Combat", true, 4, 52),
+    COORDS("Coordinates", "HUD", true, 4, 66),
+    DIRECTION("Direction", "HUD", true, 4, 80),
+    CLOCK("Clock", "Utility", false, 4, 94),
+    RAM("RAM Usage", "Utility", false, 4, 108),
+    KEYS("Keystrokes", "Combat", true, 4, 124),
+    ARMOR("Armor Status", "Combat", true, 10000, 60),
+    EFFECTS("Potion Effects", "Combat", false, 10000, 160),
+    HEALTH("Health", "Combat", false, 140, 4),
+    FOOD("Food", "Combat", false, 140, 18),
+    ARROWS("Arrow Count", "Combat", false, 140, 32),
+    TOTEMS("Totem Count", "Combat", false, 140, 46),
+    SPEED("Speed", "HUD", false, 140, 60),
+    BIOME("Biome", "HUD", false, 140, 74),
+    SERVER("Server IP", "Utility", false, 140, 88),
+    SESSION("Play Time", "Utility", false, 140, 102),
+    SPRINT("Auto Sprint", "Utility", false),
+    ZOOM("Zoom (hold C)", "Utility", true);
 
-    final String label;
+    final String label, category;
+    final boolean hud, defaultOn;
+    final int defaultX, defaultY;
     boolean on;
+    int x, y;
 
-    Mod(String label, boolean on) {
+    Mod(String label, String category, boolean on, int x, int y) {
         this.label = label;
-        this.on = on;
+        this.category = category;
+        this.defaultOn = this.on = on;
+        this.hud = x >= 0;
+        this.defaultX = this.x = x;
+        this.defaultY = this.y = y;
+    }
+
+    Mod(String label, String category, boolean on) {
+        this(label, category, on, -1, -1);
+    }
+
+    static void resetPositions() {
+        for (Mod m : values()) {
+            m.x = m.defaultX;
+            m.y = m.defaultY;
+        }
     }
 
     private static Path file() {
@@ -39,8 +68,12 @@ public enum Mod {
         try (Reader r = Files.newBufferedReader(file())) {
             p.load(r);
             Settings.read(p);
-            for (Mod m : values()) m.on = Boolean.parseBoolean(p.getProperty(m.name(), String.valueOf(m.on)));
-        } catch (IOException e) {
+            for (Mod m : values()) {
+                m.on = Boolean.parseBoolean(p.getProperty(m.name(), String.valueOf(m.on)));
+                m.x = Integer.parseInt(p.getProperty(m.name() + ".x", String.valueOf(m.x)));
+                m.y = Integer.parseInt(p.getProperty(m.name() + ".y", String.valueOf(m.y)));
+            }
+        } catch (Exception e) {
             System.err.println("Matrix BD Client: could not load settings: " + e);
         }
     }
@@ -48,10 +81,14 @@ public enum Mod {
     static void save() {
         Properties p = new Properties();
         Settings.write(p);
-        for (Mod m : values()) p.setProperty(m.name(), String.valueOf(m.on));
+        for (Mod m : values()) {
+            p.setProperty(m.name(), String.valueOf(m.on));
+            p.setProperty(m.name() + ".x", String.valueOf(m.x));
+            p.setProperty(m.name() + ".y", String.valueOf(m.y));
+        }
         try (Writer w = Files.newBufferedWriter(file())) {
             p.store(w, "Matrix BD Client");
-        } catch (IOException e) {
+        } catch (Exception e) {
             System.err.println("Matrix BD Client: could not save settings: " + e);
         }
     }

@@ -1,0 +1,178 @@
+package me.matrixbd.client;
+
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+
+final class Hud {
+    private static final ArrayDeque<Long> LEFT = new ArrayDeque<>();
+    private static final ArrayDeque<Long> RIGHT = new ArrayDeque<>();
+    private static final long START = System.currentTimeMillis();
+    private static boolean leftDown, rightDown;
+    static double speed;
+
+    static void countClicks(Minecraft mc) {
+        long now = System.currentTimeMillis();
+        boolean left = mc.options.keyAttack.isDown();
+        boolean right = mc.options.keyUse.isDown();
+        if (left && !leftDown) LEFT.add(now);
+        if (right && !rightDown) RIGHT.add(now);
+        leftDown = left;
+        rightDown = right;
+        while (!LEFT.isEmpty() && now - LEFT.peek() > 1000) LEFT.poll();
+        while (!RIGHT.isEmpty() && now - RIGHT.peek() > 1000) RIGHT.poll();
+    }
+
+    static int width(Mod m, Minecraft mc) {
+        return switch (m) {
+            case NAME -> mc.font.width("MATRIX BD CLIENT") + 14;
+            case KEYS -> 64;
+            case ARMOR -> 40;
+            case EFFECTS -> 130;
+            default -> mc.font.width(m.label + "  " + value(m, mc)) + 14;
+        };
+    }
+
+    static int height(Mod m) {
+        return switch (m) {
+            case NAME -> 17;
+            case KEYS -> 86;
+            case ARMOR -> 94;
+            case EFFECTS -> 50;
+            default -> 12;
+        };
+    }
+
+    // Saved positions are kept on screen, whatever the window size is
+    static int screenX(Mod m, Minecraft mc, int screenWidth) {
+        return Math.max(0, Math.min(m.x, screenWidth - width(m, mc)));
+    }
+
+    static int screenY(Mod m, int screenHeight) {
+        return Math.max(0, Math.min(m.y, screenHeight - height(m)));
+    }
+
+    static void draw(Mod m, GuiGraphicsExtractor g, Minecraft mc, boolean editing) {
+        int x = screenX(m, mc, g.guiWidth());
+        int y = screenY(m, g.guiHeight());
+        int w = width(m, mc);
+        switch (m) {
+            case NAME -> {
+                Ui.round(g, x, y, w, 17, Settings.hudBackground());
+                int tx = x + 7;
+                String title = "MATRIX BD CLIENT";
+                for (int i = 0; i < title.length(); i++) {
+                    String letter = String.valueOf(title.charAt(i));
+                    float hue = ((System.currentTimeMillis() + i * 150L) % 4000) / 4000f;
+                    int color = Settings.rainbowTitle
+                            ? 0xFF000000 | java.awt.Color.HSBtoRGB(hue, 0.6f, 1f) : Settings.accent();
+                    g.text(mc.font, letter, tx, y + 5, color);
+                    tx += mc.font.width(letter);
+                }
+            }
+            case KEYS -> {
+                key(g, mc, mc.options.keyUp, "W", x + 22, y, 20);
+                key(g, mc, mc.options.keyLeft, "A", x, y + 22, 20);
+                key(g, mc, mc.options.keyDown, "S", x + 22, y + 22, 20);
+                key(g, mc, mc.options.keyRight, "D", x + 44, y + 22, 20);
+                key(g, mc, mc.options.keyAttack, "LMB", x, y + 44, 31);
+                key(g, mc, mc.options.keyUse, "RMB", x + 33, y + 44, 31);
+                key(g, mc, mc.options.keyJump, "SPACE", x, y + 66, 64);
+            }
+            case ARMOR -> {
+                EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
+                        EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
+                int row = y;
+                for (EquipmentSlot slot : slots) {
+                    ItemStack stack = mc.player.getItemBySlot(slot);
+                    if (stack.isEmpty()) {
+                        if (!editing) continue;
+                        stack = new ItemStack(Items.BARRIER);
+                    }
+                    Ui.round(g, x, row, 40, 18, Settings.hudBackground());
+                    g.item(stack, x + 2, row + 1);
+                    if (stack.isDamageableItem()) {
+                        int percent = 100 - stack.getDamageValue() * 100 / stack.getMaxDamage();
+                        g.text(mc.font, String.valueOf(percent), x + 21, row + 5, percent < 25 ? 0xFFFF5050 : Ui.WHITE);
+                    }
+                    row += 19;
+                }
+            }
+            case EFFECTS -> {
+                List<String> lines = new ArrayList<>();
+                for (MobEffectInstance effect : mc.player.getActiveEffects()) {
+                    String time = effect.isInfiniteDuration() ? "**"
+                            : String.format("%d:%02d", effect.getDuration() / 1200, effect.getDuration() / 20 % 60);
+                    String level = effect.getAmplifier() > 0 ? " " + (effect.getAmplifier() + 1) : "";
+                    lines.add(effect.getEffect().value().getDisplayName().getString() + level + "  " + time);
+                }
+                if (lines.isEmpty() && editing) lines.add("Potion Effects");
+                for (int i = 0; i < Math.min(4, lines.size()); i++) {
+                    Ui.round(g, x, y + i * 13, w, 12, Settings.hudBackground());
+                    g.text(mc.font, lines.get(i), x + 5, y + i * 13 + 2, Ui.WHITE);
+                }
+            }
+            default -> {
+                Ui.round(g, x, y, w, 12, Settings.hudBackground());
+                g.text(mc.font, m.label, x + 5, y + 2, Settings.accent());
+                g.text(mc.font, value(m, mc), x + 5 + mc.font.width(m.label + "  "), y + 2, Ui.WHITE);
+            }
+        }
+    }
+
+    private static void key(GuiGraphicsExtractor g, Minecraft mc, KeyMapping key, String label, int x, int y, int w) {
+        boolean down = key.isDown();
+        Ui.round(g, x, y, w, 20, down ? Settings.accent() : Settings.hudBackground());
+        Ui.centered(g, mc.font, label, x + w / 2, y + 6, down ? 0xFF000000 : Ui.WHITE);
+    }
+
+    private static int count(Minecraft mc, Item item) {
+        int total = 0;
+        for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = mc.player.getInventory().getItem(i);
+            if (stack.is(item)) total += stack.getCount();
+        }
+        return total;
+    }
+
+    private static String value(Mod m, Minecraft mc) {
+        return switch (m) {
+            case FPS -> String.valueOf(mc.getFps());
+            case PING -> {
+                PlayerInfo info = mc.getConnection() == null ? null
+                        : mc.getConnection().getPlayerInfo(mc.player.getUUID());
+                yield (info == null ? 0 : info.getLatency()) + " ms";
+            }
+            case CPS -> LEFT.size() + " | " + RIGHT.size();
+            case COORDS -> mc.player.getBlockX() + " " + mc.player.getBlockY() + " " + mc.player.getBlockZ();
+            case DIRECTION -> mc.player.getDirection().getName().toUpperCase();
+            case CLOCK -> LocalTime.now().format(DateTimeFormatter.ofPattern("hh:mm a"));
+            case RAM -> (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / 1048576 + " MB";
+            case HEALTH -> String.format("%.1f", mc.player.getHealth() + mc.player.getAbsorptionAmount());
+            case FOOD -> String.valueOf(mc.player.getFoodData().getFoodLevel());
+            case ARROWS -> String.valueOf(count(mc, Items.ARROW));
+            case TOTEMS -> String.valueOf(count(mc, Items.TOTEM_OF_UNDYING));
+            case SPEED -> String.format("%.1f b/s", speed);
+            case BIOME -> mc.level.getBiome(mc.player.blockPosition()).unwrapKey()
+                    .map(k -> k.identifier().getPath().replace('_', ' ')).orElse("?");
+            case SERVER -> mc.getCurrentServer() == null ? "Singleplayer" : mc.getCurrentServer().ip;
+            case SESSION -> {
+                long s = (System.currentTimeMillis() - START) / 1000;
+                yield String.format("%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
+            }
+            default -> "";
+        };
+    }
+}

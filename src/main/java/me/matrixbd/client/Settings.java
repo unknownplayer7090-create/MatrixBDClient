@@ -8,12 +8,9 @@ final class Settings {
 
     static boolean titleScreen = true;
     static boolean rainbowTitle = true;
-    static boolean showName = true;
     static int menuDim = 40;       // percent
     static int hudOpacity = 60;    // percent
     static int color = 0;
-    static int hudX = 0;
-    static int hudY = 0;
 
     static int accent() {
         return COLORS[color];
@@ -26,12 +23,9 @@ final class Settings {
     static void reset() {
         titleScreen = true;
         rainbowTitle = true;
-        showName = true;
         menuDim = 40;
         hudOpacity = 60;
         color = 0;
-        hudX = 0;
-        hudY = 0;
     }
 
     private static int number(Properties p, String key, int fallback, int max) {
@@ -45,22 +39,16 @@ final class Settings {
     static void read(Properties p) {
         titleScreen = Boolean.parseBoolean(p.getProperty("titleScreen", "true"));
         rainbowTitle = Boolean.parseBoolean(p.getProperty("rainbowTitle", "true"));
-        showName = Boolean.parseBoolean(p.getProperty("showName", "true"));
         menuDim = number(p, "menuDim", menuDim, 100);
         hudOpacity = number(p, "hudOpacity", hudOpacity, 100);
         color = number(p, "color", color, COLORS.length - 1);
-        hudX = number(p, "hudX", 0, 10000);
-        hudY = number(p, "hudY", 0, 10000);
     }
 
     static void write(Properties p) {
         p.setProperty("titleScreen", String.valueOf(titleScreen));
         p.setProperty("rainbowTitle", String.valueOf(rainbowTitle));
-        p.setProperty("showName", String.valueOf(showName));
         p.setProperty("menuDim", String.valueOf(menuDim));
         p.setProperty("hudOpacity", String.valueOf(hudOpacity));
         p.setProperty("color", String.valueOf(color));
-        p.setProperty("hudX", String.valueOf(hudX));
-        p.setProperty("hudY", String.valueOf(hudY));
     }
 }
