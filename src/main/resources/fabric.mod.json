@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "matrixbdclient",
+  "version": "1.0.0",
+  "name": "Matrix BD Client",
+  "description": "FPS, CPS and coordinates on screen.",
+  "environment": "client",
+  "entrypoints": { "client": ["me.matrixbd.client.MatrixBDClient"] },
+  "depends": { "fabricloader": ">=0.19.5", "minecraft": "26.2", "fabric-api": "*" }
+}
