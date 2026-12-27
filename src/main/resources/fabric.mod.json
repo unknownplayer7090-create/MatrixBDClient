@@ -3,6 +3,7 @@
   "id": "matrixbdclient",
   "version": "1.0.0",
   "name": "Matrix BD Client",
+  "icon": "assets/matrixbdclient/icon.png",
   "description": "FPS, CPS and coordinates on screen.",
   "environment": "client",
   "entrypoints": { "client": ["me.matrixbd.client.MatrixBDClient"] },
