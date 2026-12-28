@@ -5,7 +5,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.Arrays;
 import java.util.List;
@@ -124,6 +123,8 @@ public class ModMenuScreen extends Screen {
         g.fill(right - 40, top() + 8, right, top() + 24, hover ? 0xFF34344A : 0xFF222230);
         g.text(font, "Reset", right - 33, top() + 12, 0xFFFFFFFF);
 
+        Ui.button(g, font, right - 86, top() + 8, 40, 16, "Keys", mouseX, mouseY);
+
         for (int i = 0; i < NAMES.length; i++) {
             int y = rowY(i);
             g.text(font, NAMES[i], x, y + 4, 0xFFFFFFFF);
@@ -188,6 +189,8 @@ public class ModMenuScreen extends Screen {
             for (int i = scroll * 3; i < Math.min(mods.size(), scroll * 3 + 12); i++) {
                 if (in(mx, my, cardX(i), cardY(i), 106, 39)) mods.get(i).on = !mods.get(i).on;
             }
+        } else if (in(mx, my, right - 86, y + 8, 40, 16)) {
+            minecraft.gui.setScreen(new KeybindScreen());
         } else if (in(mx, my, right - 40, y + 8, 40, 16)) {
             Settings.reset();
             Mod.NAME.on = true;
@@ -225,7 +228,7 @@ public class ModMenuScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_RIGHT_SHIFT) {
+        if (event.key() == Settings.menuKey) {
             onClose();
             return true;
         }

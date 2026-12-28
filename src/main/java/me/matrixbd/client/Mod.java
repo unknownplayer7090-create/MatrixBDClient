@@ -30,13 +30,15 @@ public enum Mod {
     SERVER("Server IP", "Utility", false, 140, 88),
     SESSION("Play Time", "Utility", false, 140, 102),
     SPRINT("Auto Sprint", "Utility", false),
-    ZOOM("Zoom (hold C)", "Utility", true);
+    ZOOM("Zoom (hold key)", "Utility", true),
+    FULLBRIGHT("Fullbright", "Utility", false);
 
     final String label, category;
     final boolean hud, defaultOn;
     final int defaultX, defaultY;
     boolean on;
     int x, y;
+    float scale = 1f;
 
     Mod(String label, String category, boolean on, int x, int y) {
         this.label = label;
@@ -55,6 +57,7 @@ public enum Mod {
         for (Mod m : values()) {
             m.x = m.defaultX;
             m.y = m.defaultY;
+            m.scale = 1f;
         }
     }
 
@@ -72,6 +75,7 @@ public enum Mod {
                 m.on = Boolean.parseBoolean(p.getProperty(m.name(), String.valueOf(m.on)));
                 m.x = Integer.parseInt(p.getProperty(m.name() + ".x", String.valueOf(m.x)));
                 m.y = Integer.parseInt(p.getProperty(m.name() + ".y", String.valueOf(m.y)));
+                m.scale = Math.max(0.5f, Math.min(2f, Float.parseFloat(p.getProperty(m.name() + ".scale", "1"))));
             }
         } catch (Exception e) {
             System.err.println("Matrix BD Client: could not load settings: " + e);
@@ -85,6 +89,7 @@ public enum Mod {
             p.setProperty(m.name(), String.valueOf(m.on));
             p.setProperty(m.name() + ".x", String.valueOf(m.x));
             p.setProperty(m.name() + ".y", String.valueOf(m.y));
+            p.setProperty(m.name() + ".scale", String.valueOf(m.scale));
         }
         try (Writer w = Files.newBufferedWriter(file())) {
             p.store(w, "Matrix BD Client");

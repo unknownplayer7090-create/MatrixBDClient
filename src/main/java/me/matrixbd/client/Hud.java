@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -55,18 +56,34 @@ final class Hud {
         };
     }
 
+    static int scaledWidth(Mod m, Minecraft mc) {
+        return Math.round(width(m, mc) * m.scale);
+    }
+
+    static int scaledHeight(Mod m) {
+        return Math.round(height(m) * m.scale);
+    }
+
     // Saved positions are kept on screen, whatever the window size is
     static int screenX(Mod m, Minecraft mc, int screenWidth) {
-        return Math.max(0, Math.min(m.x, screenWidth - width(m, mc)));
+        return Math.max(0, Math.min(m.x, screenWidth - scaledWidth(m, mc)));
     }
 
     static int screenY(Mod m, int screenHeight) {
-        return Math.max(0, Math.min(m.y, screenHeight - height(m)));
+        return Math.max(0, Math.min(m.y, screenHeight - scaledHeight(m)));
     }
 
     static void draw(Mod m, GuiGraphicsExtractor g, Minecraft mc, boolean editing) {
-        int x = screenX(m, mc, g.guiWidth());
-        int y = screenY(m, g.guiHeight());
+        g.pose().pushMatrix();
+        g.pose().translate(screenX(m, mc, g.guiWidth()), screenY(m, g.guiHeight()));
+        g.pose().scale(m.scale, m.scale);
+        drawBox(m, g, mc, editing);
+        g.pose().popMatrix();
+    }
+
+    private static void drawBox(Mod m, GuiGraphicsExtractor g, Minecraft mc, boolean editing) {
+        int x = 0;
+        int y = 0;
         int w = width(m, mc);
         switch (m) {
             case NAME -> {
@@ -113,6 +130,8 @@ final class Hud {
             case EFFECTS -> {
                 List<String> lines = new ArrayList<>();
                 for (MobEffectInstance effect : mc.player.getActiveEffects()) {
+                    if (Mod.FULLBRIGHT.on && effect.isInfiniteDuration()
+                            && effect.getEffect().equals(MobEffects.NIGHT_VISION)) continue;
                     String time = effect.isInfiniteDuration() ? "**"
                             : String.format("%d:%02d", effect.getDuration() / 1200, effect.getDuration() / 20 % 60);
                     String level = effect.getAmplifier() > 0 ? " " + (effect.getAmplifier() + 1) : "";

@@ -8,10 +8,11 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 
 public class MatrixBDClient implements ClientModInitializer {
-    private boolean shiftWasDown, sprinting;
+    private boolean shiftWasDown, sprinting, brightened;
     private Integer normalFov;
     private double lastX, lastZ;
 
@@ -40,18 +41,31 @@ public class MatrixBDClient implements ClientModInitializer {
         boolean playing = client.player != null && client.gui.screen() == null;
 
         // Right Shift opens the menu
-        boolean shift = InputConstants.isKeyDown(client.getWindow(), GLFW.GLFW_KEY_RIGHT_SHIFT);
+        boolean shift = InputConstants.isKeyDown(client.getWindow(), Settings.menuKey);
         if (shift && !shiftWasDown && playing) client.gui.setScreen(new LauncherScreen());
         shiftWasDown = shift;
 
         // Zoom while C is held, then put the old FOV back
-        boolean zoom = Mod.ZOOM.on && playing && InputConstants.isKeyDown(client.getWindow(), GLFW.GLFW_KEY_C);
+        boolean zoom = Mod.ZOOM.on && playing && InputConstants.isKeyDown(client.getWindow(), Settings.zoomKey);
         if (zoom && normalFov == null) {
             normalFov = client.options.fov().get();
             client.options.fov().set(30);
         } else if (!zoom && normalFov != null) {
             client.options.fov().set(normalFov);
             normalFov = null;
+        }
+
+        // Fullbright: a night vision that only this client sees. A real potion is never removed.
+        if (client.player != null) {
+            MobEffectInstance vision = client.player.getEffect(MobEffects.NIGHT_VISION);
+            if (Mod.FULLBRIGHT.on && vision == null) {
+                client.player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION,
+                        MobEffectInstance.INFINITE_DURATION, 0, false, false, false));
+                brightened = true;
+            } else if (!Mod.FULLBRIGHT.on && brightened) {
+                if (vision != null && vision.isInfiniteDuration()) client.player.removeEffect(MobEffects.NIGHT_VISION);
+                brightened = false;
+            }
         }
 
         if (Mod.SPRINT.on && playing) {

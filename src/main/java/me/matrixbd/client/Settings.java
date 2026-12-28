@@ -11,6 +11,8 @@ final class Settings {
     static int menuDim = 40;       // percent
     static int hudOpacity = 60;    // percent
     static int color = 0;
+    static int menuKey = 344;  // Right Shift
+    static int zoomKey = 67;   // C
 
     static int accent() {
         return COLORS[color];
@@ -26,6 +28,8 @@ final class Settings {
         menuDim = 40;
         hudOpacity = 60;
         color = 0;
+        menuKey = 344;
+        zoomKey = 67;
     }
 
     private static int number(Properties p, String key, int fallback, int max) {
@@ -42,6 +46,8 @@ final class Settings {
         menuDim = number(p, "menuDim", menuDim, 100);
         hudOpacity = number(p, "hudOpacity", hudOpacity, 100);
         color = number(p, "color", color, COLORS.length - 1);
+        menuKey = number(p, "menuKey", menuKey, 348);
+        zoomKey = number(p, "zoomKey", zoomKey, 348);
     }
 
     static void write(Properties p) {
@@ -50,5 +56,7 @@ final class Settings {
         p.setProperty("menuDim", String.valueOf(menuDim));
         p.setProperty("hudOpacity", String.valueOf(hudOpacity));
         p.setProperty("color", String.valueOf(color));
+        p.setProperty("menuKey", String.valueOf(menuKey));
+        p.setProperty("zoomKey", String.valueOf(zoomKey));
     }
 }

@@ -7,7 +7,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 public class LauncherScreen extends Screen {
     private static final Identifier LOGO = Identifier.fromNamespaceAndPath("matrixbdclient", "logo.png");
@@ -50,7 +49,7 @@ public class LauncherScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_RIGHT_SHIFT) {
+        if (event.key() == Settings.menuKey) {
             onClose();
             return true;
         }
