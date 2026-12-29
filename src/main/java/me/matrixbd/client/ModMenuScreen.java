@@ -81,6 +81,7 @@ public class ModMenuScreen extends Screen {
         tab(g, mouseX, mouseY, y + 52, "Settings", settingsPage);
         tab(g, mouseX, mouseY, y + 74, "Edit", false);
         tab(g, mouseX, mouseY, y + 96, "Optimize", false);
+        tab(g, mouseX, mouseY, y + 118, "Presets", false);
         tab(g, mouseX, mouseY, y + H - 24, "Close", false);
 
         // Main panel
@@ -116,6 +117,10 @@ public class ModMenuScreen extends Screen {
                 Ui.round(g, cx, cy, 106, 39, hover ? 0xFF282836 : 0xFF1B1B25);
                 g.text(font, mod.label, cx + 7, cy + 7, Ui.WHITE);
                 g.text(font, mod.on ? "On" : "Off", cx + 7, cy + 24, mod.on ? Settings.accent() : Ui.GREY);
+                // Settings button of this mod
+                boolean gear = Ui.in(mouseX, mouseY, cx + 34, cy + 21, 40, 14);
+                Ui.round(g, cx + 34, cy + 21, 40, 14, gear ? 0xFF3A3A50 : 0xFF262634);
+                Ui.centered(g, font, "Edit", cx + 54, cy + 24, Ui.WHITE);
                 // The switch knob slides towards its new position
                 int k = mod.ordinal();
                 float target = mod.on ? 1f : 0f;
@@ -190,6 +195,15 @@ public class ModMenuScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 1 && !settingsPage) {
+            List<Mod> mods = shown();
+            for (int i = scroll * 3; i < Math.min(mods.size(), scroll * 3 + 12); i++) {
+                if (in(event.x(), event.y(), cardX(i), cardY(i), 106, 39)) {
+                    minecraft.gui.setScreen(new ModSettingsScreen(mods.get(i)));
+                    return true;
+                }
+            }
+        }
         if (event.button() != 0) return super.mouseClicked(event, doubleClick);
         double mx = event.x();
         double my = event.y();
@@ -212,6 +226,8 @@ public class ModMenuScreen extends Screen {
             minecraft.gui.setScreen(new MoveHudScreen());
         } else if (in(mx, my, x + 3, y + 96, SIDE - 10, 18)) {
             minecraft.gui.setScreen(new OptimizeScreen());
+        } else if (in(mx, my, x + 3, y + 118, SIDE - 10, 18)) {
+            minecraft.gui.setScreen(new MoreScreen());
         } else if (in(mx, my, x + 3, y + H - 24, SIDE - 10, 18)) {
             onClose();
         } else if (!settingsPage) {
@@ -223,7 +239,12 @@ public class ModMenuScreen extends Screen {
             }
             List<Mod> mods = shown();
             for (int i = scroll * 3; i < Math.min(mods.size(), scroll * 3 + 12); i++) {
-                if (in(mx, my, cardX(i), cardY(i), 106, 39)) mods.get(i).on = !mods.get(i).on;
+                if (!in(mx, my, cardX(i), cardY(i), 106, 39)) continue;
+                if (in(mx, my, cardX(i) + 34, cardY(i) + 21, 40, 14)) {
+                    minecraft.gui.setScreen(new ModSettingsScreen(mods.get(i)));
+                } else {
+                    mods.get(i).on = !mods.get(i).on;
+                }
             }
         } else if (in(mx, my, right - 86, y + 8, 40, 16)) {
             minecraft.gui.setScreen(new KeybindScreen());

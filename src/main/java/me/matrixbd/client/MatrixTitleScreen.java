@@ -38,7 +38,18 @@ public class MatrixTitleScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        g.fill(0, 0, width, height, 0x90050510); // dim the panorama
+        g.fill(0, 0, width, height, 0x70050510); // dim the panorama
+        g.fillGradient(0, 0, width, height / 2, 0xD0100828, 0x00100828);
+        g.fillGradient(0, height / 2, width, height, 0x00041828, 0xE0041828);
+
+        // Small squares that float upwards
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < 45; i++) {
+            int px = (i * 97 + 31) % Math.max(1, width);
+            int py = height - (int) ((now / (25 + i % 7 * 9) + i * 53L) % (height + 10));
+            int size = 1 + i % 3 / 2;
+            g.fill(px, py, px + size, py + size, i % 2 == 0 ? 0x9000E5FF : 0x90B050FF);
+        }
         int cx = width / 2;
         int top = height / 2 - 92;
 
@@ -58,12 +69,21 @@ public class MatrixTitleScreen extends Screen {
             return;
         }
 
+        // Glowing line under the logo
+        int line = buttonY(0) - 7;
+        for (int i = 0; i < 90; i++) {
+            int alpha = 255 - i * 255 / 90;
+            g.fill(cx + i, line, cx + i + 1, line + 1, (alpha << 24) | 0x00E5FF);
+            g.fill(cx - i - 1, line, cx - i, line + 1, (alpha << 24) | 0xB050FF);
+        }
+
         for (int i = 0; i < LABELS.length; i++) {
             Ui.button(g, font, buttonX(), buttonY(i), BUTTON_WIDTH, BUTTON_HEIGHT, LABELS[i], mouseX, mouseY);
         }
         Ui.button(g, font, width - 24, 6, 18, 18, "X", mouseX, mouseY);
         Ui.button(g, font, width / 2 - 35, height - 26, 70, 18, "Options", mouseX, mouseY);
-        g.text(font, "Matrix BD Client 1.0", 6, height - 12, 0x90FFFFFF);
+        Ui.button(g, font, width / 2 + 39, height - 26, 70, 18, "Discord", mouseX, mouseY);
+        g.text(font, "Matrix BD Client 1.2.0 by RealMatrixBD", 6, 8, 0x90FFFFFF);
     }
 
     @Override
@@ -85,6 +105,10 @@ public class MatrixTitleScreen extends Screen {
                 minecraft.stop();
                 return true;
             }
+        }
+        if (event.button() == 0 && Ui.in(event.x(), event.y(), width / 2 + 39, height - 26, 70, 18)) {
+            Discord.open();
+            return true;
         }
         return super.mouseClicked(event, doubleClick);
     }

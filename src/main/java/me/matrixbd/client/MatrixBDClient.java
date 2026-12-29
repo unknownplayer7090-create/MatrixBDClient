@@ -74,6 +74,13 @@ public class MatrixBDClient implements ClientModInitializer {
             }
         }
 
+        if (client.player != null) {
+            Freelook.update(client, Mod.FREELOOK.on && playing
+                    && InputConstants.isKeyDown(client.getWindow(), Settings.freelookKey));
+        } else {
+            Freelook.active = false;
+        }
+
         if (Mod.SPRINT.on && playing) {
             client.options.keySprint.setDown(true);
             sprinting = true;

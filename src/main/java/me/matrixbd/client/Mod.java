@@ -54,7 +54,8 @@ public enum Mod {
     DATE("Date", "Utility", false, 260, 144),
     FALL("Fall Distance", "HUD", false, 260, 158),
     DOT("Center Dot", "HUD", false),
-    FAKE_FPS("Fake FPS", "Utility", false);
+    FAKE_FPS("Fake FPS", "Utility", false),
+    FREELOOK("Freelook (hold key)", "Utility", false);
 
     final String label, category;
     final boolean hud, defaultOn;
@@ -62,6 +63,8 @@ public enum Mod {
     boolean on;
     int x, y;
     float scale = 1f;
+    int color = -1; // -1 = theme color
+    boolean background = true;
 
     Mod(String label, String category, boolean on, int x, int y) {
         this.label = label;
@@ -74,6 +77,18 @@ public enum Mod {
 
     Mod(String label, String category, boolean on) {
         this(label, category, on, -1, -1);
+    }
+
+    int accent() {
+        return color < 0 ? Settings.accent() : Settings.colorAt(color);
+    }
+
+    void reset() {
+        x = defaultX;
+        y = defaultY;
+        scale = 1f;
+        color = -1;
+        background = true;
     }
 
     static void resetPositions() {
@@ -99,6 +114,8 @@ public enum Mod {
                 m.x = Integer.parseInt(p.getProperty(m.name() + ".x", String.valueOf(m.x)));
                 m.y = Integer.parseInt(p.getProperty(m.name() + ".y", String.valueOf(m.y)));
                 m.scale = Math.max(0.5f, Math.min(2f, Float.parseFloat(p.getProperty(m.name() + ".scale", "1"))));
+                m.color = Math.max(-1, Math.min(4, Integer.parseInt(p.getProperty(m.name() + ".color", "-1"))));
+                m.background = Boolean.parseBoolean(p.getProperty(m.name() + ".background", "true"));
             }
         } catch (Exception e) {
             System.err.println("Matrix BD Client: could not load settings: " + e);
@@ -113,6 +130,8 @@ public enum Mod {
             p.setProperty(m.name() + ".x", String.valueOf(m.x));
             p.setProperty(m.name() + ".y", String.valueOf(m.y));
             p.setProperty(m.name() + ".scale", String.valueOf(m.scale));
+            p.setProperty(m.name() + ".color", String.valueOf(m.color));
+            p.setProperty(m.name() + ".background", String.valueOf(m.background));
         }
         try (Writer w = Files.newBufferedWriter(file())) {
             p.store(w, "Matrix BD Client");

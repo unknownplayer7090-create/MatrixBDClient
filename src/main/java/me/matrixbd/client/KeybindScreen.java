@@ -23,12 +23,14 @@ public class KeybindScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         int x = width / 2 - 100;
         int y = height / 2 - 50;
-        Ui.round(g, x, y, 200, 100, 0xF0121219);
+        Ui.round(g, x, y, 200, 130, 0xF0121219);
         Ui.centered(g, font, "Keybinds (click, then press a key)", width / 2, y + 10, Ui.WHITE);
         Ui.button(g, font, x + 10, y + 30, 180, 22,
                 "Open menu: " + (waiting == 0 ? "..." : name(Settings.menuKey)), mouseX, mouseY);
         Ui.button(g, font, x + 10, y + 60, 180, 22,
                 "Zoom: " + (waiting == 1 ? "..." : name(Settings.zoomKey)), mouseX, mouseY);
+        Ui.button(g, font, x + 10, y + 90, 180, 22,
+                "Freelook: " + (waiting == 2 ? "..." : name(Settings.freelookKey)), mouseX, mouseY);
     }
 
     @Override
@@ -37,6 +39,7 @@ public class KeybindScreen extends Screen {
         int y = height / 2 - 50;
         if (Ui.in(event.x(), event.y(), x, y + 30, 180, 22)) waiting = 0;
         if (Ui.in(event.x(), event.y(), x, y + 60, 180, 22)) waiting = 1;
+        if (Ui.in(event.x(), event.y(), x, y + 90, 180, 22)) waiting = 2;
         return true;
     }
 
@@ -49,6 +52,8 @@ public class KeybindScreen extends Screen {
             if (waiting == 0) {
                 if (key == Settings.zoomKey) Settings.zoomKey = Settings.menuKey;
                 Settings.menuKey = key;
+            } else if (waiting == 2) {
+                Settings.freelookKey = key;
             } else {
                 if (key == Settings.menuKey) Settings.menuKey = Settings.zoomKey;
                 Settings.zoomKey = key;

@@ -85,32 +85,36 @@ final class Hud {
         g.pose().popMatrix();
     }
 
+    private static int back(Mod m) {
+        return m.background ? Settings.hudBackground() : 0;
+    }
+
     private static void drawBox(Mod m, GuiGraphicsExtractor g, Minecraft mc, boolean editing) {
         int x = 0;
         int y = 0;
         int w = width(m, mc);
         switch (m) {
             case NAME -> {
-                Ui.round(g, x, y, w, 17, Settings.hudBackground());
+                Ui.round(g, x, y, w, 17, back(m));
                 int tx = x + 7;
                 String title = "MATRIX BD CLIENT";
                 for (int i = 0; i < title.length(); i++) {
                     String letter = String.valueOf(title.charAt(i));
                     float hue = ((System.currentTimeMillis() + i * 150L) % 4000) / 4000f;
                     int color = Settings.rainbowTitle
-                            ? 0xFF000000 | java.awt.Color.HSBtoRGB(hue, 0.6f, 1f) : Settings.accent();
+                            ? 0xFF000000 | java.awt.Color.HSBtoRGB(hue, 0.6f, 1f) : m.accent();
                     g.text(mc.font, letter, tx, y + 5, color);
                     tx += mc.font.width(letter);
                 }
             }
             case KEYS -> {
-                key(g, mc, mc.options.keyUp, "W", x + 22, y, 20);
-                key(g, mc, mc.options.keyLeft, "A", x, y + 22, 20);
-                key(g, mc, mc.options.keyDown, "S", x + 22, y + 22, 20);
-                key(g, mc, mc.options.keyRight, "D", x + 44, y + 22, 20);
-                key(g, mc, mc.options.keyAttack, "LMB", x, y + 44, 31);
-                key(g, mc, mc.options.keyUse, "RMB", x + 33, y + 44, 31);
-                key(g, mc, mc.options.keyJump, "SPACE", x, y + 66, 64);
+                key(m, g, mc, mc.options.keyUp, "W", x + 22, y, 20);
+                key(m, g, mc, mc.options.keyLeft, "A", x, y + 22, 20);
+                key(m, g, mc, mc.options.keyDown, "S", x + 22, y + 22, 20);
+                key(m, g, mc, mc.options.keyRight, "D", x + 44, y + 22, 20);
+                key(m, g, mc, mc.options.keyAttack, "LMB", x, y + 44, 31);
+                key(m, g, mc, mc.options.keyUse, "RMB", x + 33, y + 44, 31);
+                key(m, g, mc, mc.options.keyJump, "SPACE", x, y + 66, 64);
             }
             case ARMOR -> {
                 EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
@@ -122,7 +126,7 @@ final class Hud {
                         if (!editing) continue;
                         stack = new ItemStack(Items.BARRIER);
                     }
-                    Ui.round(g, x, row, 40, 18, Settings.hudBackground());
+                    Ui.round(g, x, row, 40, 18, back(m));
                     g.item(stack, x + 2, row + 1);
                     if (stack.isDamageableItem()) {
                         int percent = 100 - stack.getDamageValue() * 100 / stack.getMaxDamage();
@@ -143,21 +147,21 @@ final class Hud {
                 }
                 if (lines.isEmpty() && editing) lines.add("Potion Effects");
                 for (int i = 0; i < Math.min(4, lines.size()); i++) {
-                    Ui.round(g, x, y + i * 13, w, 12, Settings.hudBackground());
+                    Ui.round(g, x, y + i * 13, w, 12, back(m));
                     g.text(mc.font, lines.get(i), x + 5, y + i * 13 + 2, Ui.WHITE);
                 }
             }
             default -> {
-                Ui.round(g, x, y, w, 12, Settings.hudBackground());
-                g.text(mc.font, m.label, x + 5, y + 2, Settings.accent());
+                Ui.round(g, x, y, w, 12, back(m));
+                g.text(mc.font, m.label, x + 5, y + 2, m.accent());
                 g.text(mc.font, value(m, mc), x + 5 + mc.font.width(m.label + "  "), y + 2, Ui.WHITE);
             }
         }
     }
 
-    private static void key(GuiGraphicsExtractor g, Minecraft mc, KeyMapping key, String label, int x, int y, int w) {
+    private static void key(Mod m, GuiGraphicsExtractor g, Minecraft mc, KeyMapping key, String label, int x, int y, int w) {
         boolean down = key.isDown();
-        Ui.round(g, x, y, w, 20, down ? Settings.accent() : Settings.hudBackground());
+        Ui.round(g, x, y, w, 20, down ? m.accent() : back(m));
         Ui.centered(g, mc.font, label, x + w / 2, y + 6, down ? 0xFF000000 : Ui.WHITE);
     }
 

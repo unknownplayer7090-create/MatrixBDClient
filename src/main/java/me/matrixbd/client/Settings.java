@@ -13,6 +13,11 @@ final class Settings {
     static int color = 0;
     static int menuKey = 344;  // Right Shift
     static int zoomKey = 67;   // C
+    static int freelookKey = 86; // V
+
+    static int colorAt(int index) {
+        return COLORS[index];
+    }
 
     static int accent() {
         return COLORS[color];
@@ -30,6 +35,7 @@ final class Settings {
         color = 0;
         menuKey = 344;
         zoomKey = 67;
+        freelookKey = 86;
     }
 
     private static int number(Properties p, String key, int fallback, int max) {
@@ -48,6 +54,7 @@ final class Settings {
         color = number(p, "color", color, COLORS.length - 1);
         menuKey = number(p, "menuKey", menuKey, 348);
         zoomKey = number(p, "zoomKey", zoomKey, 348);
+        freelookKey = number(p, "freelookKey", freelookKey, 348);
     }
 
     static void write(Properties p) {
@@ -58,5 +65,6 @@ final class Settings {
         p.setProperty("color", String.valueOf(color));
         p.setProperty("menuKey", String.valueOf(menuKey));
         p.setProperty("zoomKey", String.valueOf(zoomKey));
+        p.setProperty("freelookKey", String.valueOf(freelookKey));
     }
 }
