@@ -19,12 +19,13 @@ public class ModMenuScreen extends Screen {
             "Client name at the top of the HUD", "Darkness behind this menu", "Darkness of the HUD boxes",
             "Click to change"};
 
-    private static final String[] CATEGORIES = {"All", "HUD", "Combat", "Utility"};
+    private static final String[] CATEGORIES = {"All", "HUD", "Combat", "Utility", "World"};
     private String category = "All";
     private int scroll;
     private boolean settingsPage;
     private int dragging = -1;
     private String search = "";
+    private boolean searching;
     private final float[] knobs = new float[Mod.values().length];
     private final long opened = System.currentTimeMillis();
 
@@ -87,8 +88,14 @@ public class ModMenuScreen extends Screen {
         g.text(font, settingsPage ? "General" : "Mods", x + SIDE + 10, y + 12, 0xFFFFFFFF);
 
         if (!settingsPage) {
-            g.text(font, search.isEmpty() ? "Type to search..." : "Search: " + search + "_",
-                    x + W - 110, y + 12, search.isEmpty() ? Ui.GREY : accent);
+            // Clickable search box
+            int bx = x + W - 124;
+            Ui.round(g, bx, y + 7, 116, 16, searching ? 0xFF2E3048 : 0xFF1E1E2A);
+            if (searching) g.fill(bx + 3, y + 22, bx + 113, y + 23, accent);
+            String cursor = searching && System.currentTimeMillis() / 500 % 2 == 0 ? "_" : "";
+            String shownText = search.isEmpty() && !searching ? "Search mods..." : search + cursor;
+            g.text(font, shownText, bx + 6, y + 11, search.isEmpty() ? Ui.GREY : Ui.WHITE);
+            if (!search.isEmpty()) g.text(font, "x", bx + 105, y + 11, Ui.GREY);
         }
 
         if (settingsPage) {
@@ -189,6 +196,13 @@ public class ModMenuScreen extends Screen {
         int x = left();
         int y = top();
         int right = x + W - 10;
+
+        searching = !settingsPage && in(mx, my, x + W - 124, y + 7, 116, 16);
+        if (searching) {
+            if (mx >= x + W - 24) search = "";
+            category = "All";
+            scroll = 0;
+        }
 
         if (in(mx, my, x + 3, y + 30, SIDE - 10, 18)) {
             settingsPage = false;

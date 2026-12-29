@@ -32,7 +32,29 @@ public enum Mod {
     SPRINT("Auto Sprint", "Utility", false),
     ZOOM("Zoom (hold key)", "Utility", true),
     FULLBRIGHT("Fullbright", "Utility", false),
-    SHULKER("Shulker Show", "Utility", true);
+    SHULKER("Shulker Show", "Utility", true),
+    NETHER("Nether XZ", "World", false, 140, 116),
+    CHUNK("Chunk", "World", false, 140, 130),
+    ANGLE("Yaw / Pitch", "World", false, 140, 144),
+    LIGHT("Light Level", "World", false, 140, 158),
+    BLOCK("Looking At", "World", false, 140, 172),
+    TARGET("Target", "Combat", false, 140, 186),
+    DISTANCE("Target Distance", "Combat", false, 140, 200),
+    TARGET_HP("Target Health", "Combat", false, 140, 214),
+    XP("XP Level", "HUD", false, 260, 4),
+    DEFENSE("Armor Points", "Combat", false, 260, 18),
+    AIR("Air", "HUD", false, 260, 32),
+    SATURATION("Saturation", "Combat", false, 260, 46),
+    GAPPLES("Golden Apples", "Combat", false, 260, 60),
+    PEARLS("Ender Pearls", "Combat", false, 260, 74),
+    ROCKETS("Rockets", "Combat", false, 260, 88),
+    HELD("Held Total", "Utility", false, 260, 102),
+    SLOTS("Free Slots", "Utility", false, 260, 116),
+    ONLINE("Players Online", "Utility", false, 260, 130),
+    DATE("Date", "Utility", false, 260, 144),
+    FALL("Fall Distance", "HUD", false, 260, 158),
+    DOT("Center Dot", "HUD", false),
+    FAKE_FPS("Fake FPS", "Utility", false);
 
     final String label, category;
     final boolean hud, defaultOn;

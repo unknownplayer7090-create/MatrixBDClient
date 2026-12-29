@@ -6,6 +6,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -166,9 +170,26 @@ final class Hud {
         return total;
     }
 
+    private static String netherXZ(Minecraft mc) {
+        boolean nether = mc.level.dimension() == Level.NETHER;
+        int x = mc.player.getBlockX();
+        int z = mc.player.getBlockZ();
+        return nether ? "OW " + x * 8 + " " + z * 8 : "N " + Math.floorDiv(x, 8) + " " + Math.floorDiv(z, 8);
+    }
+
+    private static String freeSlots(Minecraft mc) {
+        int free = 0;
+        for (int i = 0; i < 36; i++) {
+            if (mc.player.getInventory().getItem(i).isEmpty()) free++;
+        }
+        return String.valueOf(free);
+    }
+
     private static String value(Mod m, Minecraft mc) {
         return switch (m) {
-            case FPS -> String.valueOf(mc.getFps());
+            // Fake FPS only changes the number shown, not the real speed
+            case FPS -> String.valueOf(Mod.FAKE_FPS.on
+                    ? mc.getFps() * 3 + 400 + System.currentTimeMillis() / 500 % 17 : mc.getFps());
             case PING -> {
                 PlayerInfo info = mc.getConnection() == null ? null
                         : mc.getConnection().getPlayerInfo(mc.player.getUUID());
@@ -191,6 +212,30 @@ final class Hud {
                 long s = (System.currentTimeMillis() - START) / 1000;
                 yield String.format("%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
             }
+            case NETHER -> netherXZ(mc);
+            case CHUNK -> (mc.player.getBlockX() >> 4) + " " + (mc.player.getBlockZ() >> 4);
+            case ANGLE -> String.format("%.0f / %.0f", net.minecraft.util.Mth.wrapDegrees(mc.player.getYRot()), mc.player.getXRot());
+            case LIGHT -> String.valueOf(mc.level.getMaxLocalRawBrightness(mc.player.blockPosition()));
+            case BLOCK -> mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                    ? mc.level.getBlockState(hit.getBlockPos()).getBlock().getName().getString() : "-";
+            case TARGET -> mc.crosshairPickEntity == null ? "-" : mc.crosshairPickEntity.getName().getString();
+            case DISTANCE -> mc.crosshairPickEntity == null ? "-"
+                    : String.format("%.1f", mc.player.distanceTo(mc.crosshairPickEntity));
+            case TARGET_HP -> mc.crosshairPickEntity instanceof LivingEntity living
+                    ? String.format("%.1f", living.getHealth()) : "-";
+            case XP -> String.valueOf(mc.player.experienceLevel);
+            case DEFENSE -> String.valueOf(mc.player.getArmorValue());
+            case AIR -> String.valueOf(Math.max(0, mc.player.getAirSupply() / 20)) + " s";
+            case SATURATION -> String.format("%.1f", mc.player.getFoodData().getSaturationLevel());
+            case GAPPLES -> String.valueOf(count(mc, Items.GOLDEN_APPLE));
+            case PEARLS -> String.valueOf(count(mc, Items.ENDER_PEARL));
+            case ROCKETS -> String.valueOf(count(mc, Items.FIREWORK_ROCKET));
+            case HELD -> mc.player.getMainHandItem().isEmpty() ? "-"
+                    : String.valueOf(count(mc, mc.player.getMainHandItem().getItem()));
+            case SLOTS -> freeSlots(mc);
+            case ONLINE -> mc.getConnection() == null ? "-" : String.valueOf(mc.getConnection().getOnlinePlayers().size());
+            case DATE -> java.time.LocalDate.now().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
+            case FALL -> String.format("%.1f", (double) mc.player.fallDistance);
             default -> "";
         };
     }

@@ -26,6 +26,11 @@ public class MatrixBDClient implements ClientModInitializer {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.level == null || mc.gui.screen() instanceof MoveHudScreen) return;
             Hud.countClicks(mc);
+            if (Mod.DOT.on) {
+                int cx = g.guiWidth() / 2;
+                int cy = g.guiHeight() / 2;
+                g.fill(cx - 1, cy - 1, cx + 1, cy + 1, Settings.accent());
+            }
             for (Mod m : Mod.values()) {
                 if (m.hud && m.on) Hud.draw(m, g, mc, false);
             }
