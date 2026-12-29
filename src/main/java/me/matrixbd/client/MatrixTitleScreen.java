@@ -17,6 +17,8 @@ public class MatrixTitleScreen extends Screen {
     private static final int BUTTON_WIDTH = 180;
     private static final int BUTTON_HEIGHT = 22;
 
+    private static long intro;
+
     public MatrixTitleScreen() {
         super(Component.literal("Matrix BD Client"));
     }
@@ -40,8 +42,21 @@ public class MatrixTitleScreen extends Screen {
         int cx = width / 2;
         int top = height / 2 - 92;
 
-        // Client logo
-        g.blit(RenderPipelines.GUI_TEXTURED, LOGO, cx - 36, top, 0.0f, 0.0f, 72, 72, 72, 72);
+        // Launch animation: the logo zooms in once, when the game starts
+        if (intro == 0) intro = System.currentTimeMillis();
+        float t = Math.min(1f, (System.currentTimeMillis() - intro) / 1400f);
+        float ease = 1 - (1 - t) * (1 - t) * (1 - t);
+        float scale = 3f - 2f * ease;
+        g.pose().pushMatrix();
+        g.pose().translate(cx, top + 36 + (1 - ease) * 40);
+        g.pose().scale(scale, scale);
+        g.blit(RenderPipelines.GUI_TEXTURED, LOGO, -36, -36, 0.0f, 0.0f, 72, 72, 72, 72);
+        g.pose().popMatrix();
+        if (t < 1f) {
+            int alpha = (int) ((1 - ease) * 255);
+            g.fill(0, 0, width, height, alpha << 24);
+            return;
+        }
 
         for (int i = 0; i < LABELS.length; i++) {
             Ui.button(g, font, buttonX(), buttonY(i), BUTTON_WIDTH, BUTTON_HEIGHT, LABELS[i], mouseX, mouseY);

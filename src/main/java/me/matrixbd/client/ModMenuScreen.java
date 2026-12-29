@@ -24,6 +24,9 @@ public class ModMenuScreen extends Screen {
     private int scroll;
     private boolean settingsPage;
     private int dragging = -1;
+    private String search = "";
+    private final float[] knobs = new float[Mod.values().length];
+    private final long opened = System.currentTimeMillis();
 
     public ModMenuScreen(boolean settings) {
         super(Component.literal("Matrix BD Client"));
@@ -44,7 +47,8 @@ public class ModMenuScreen extends Screen {
 
     private List<Mod> shown() {
         return Arrays.stream(Mod.values())
-                .filter(m -> category.equals("All") || m.category.equals(category)).toList();
+                .filter(m -> category.equals("All") || m.category.equals(category))
+                .filter(m -> m.label.toLowerCase().contains(search)).toList();
     }
 
     private int cardX(int i) {
@@ -65,6 +69,9 @@ public class ModMenuScreen extends Screen {
         int y = top();
         int accent = Settings.accent();
         g.fill(0, 0, width, height, (Settings.menuDim * 255 / 100) << 24);
+        float left = 1 - Math.min(1f, (System.currentTimeMillis() - opened) / 220f);
+        g.pose().pushMatrix();
+        g.pose().translate(0, left * left * left * 40);
 
         // Sidebar
         Ui.round(g, x, y, SIDE - 4, H, 0xF00C0C12);
@@ -72,11 +79,17 @@ public class ModMenuScreen extends Screen {
         tab(g, mouseX, mouseY, y + 30, "Mods", !settingsPage);
         tab(g, mouseX, mouseY, y + 52, "Settings", settingsPage);
         tab(g, mouseX, mouseY, y + 74, "Edit", false);
+        tab(g, mouseX, mouseY, y + 96, "Optimize", false);
         tab(g, mouseX, mouseY, y + H - 24, "Close", false);
 
         // Main panel
         Ui.round(g, x + SIDE, y, W - SIDE, H, 0xEC121219);
         g.text(font, settingsPage ? "General" : "Mods", x + SIDE + 10, y + 12, 0xFFFFFFFF);
+
+        if (!settingsPage) {
+            g.text(font, search.isEmpty() ? "Type to search..." : "Search: " + search + "_",
+                    x + W - 110, y + 12, search.isEmpty() ? Ui.GREY : accent);
+        }
 
         if (settingsPage) {
             drawSettings(g, mouseX, mouseY);
@@ -96,9 +109,15 @@ public class ModMenuScreen extends Screen {
                 Ui.round(g, cx, cy, 106, 39, hover ? 0xFF282836 : 0xFF1B1B25);
                 g.text(font, mod.label, cx + 7, cy + 7, Ui.WHITE);
                 g.text(font, mod.on ? "On" : "Off", cx + 7, cy + 24, mod.on ? Settings.accent() : Ui.GREY);
-                Ui.toggle(g, cx + 80, cy + 23, mod.on);
+                // The switch knob slides towards its new position
+                int k = mod.ordinal();
+                float target = mod.on ? 1f : 0f;
+                knobs[k] += (target - knobs[k]) * Math.min(1f, delta * 0.45f);
+                Ui.round(g, cx + 80, cy + 23, 20, 10, mod.on ? accent : 0xFF45454F);
+                Ui.round(g, cx + 81 + Math.round(knobs[k] * 10), cy + 24, 8, 8, Ui.WHITE);
             }
         }
+        g.pose().popMatrix();
     }
 
     @Override
@@ -111,6 +130,7 @@ public class ModMenuScreen extends Screen {
     private void tab(GuiGraphicsExtractor g, int mouseX, int mouseY, int y, String label, boolean selected) {
         int x = left();
         boolean hover = in(mouseX, mouseY, x + 3, y, SIDE - 10, 18);
+        if (hover) x += 2;  // small slide on hover
         if (selected || hover) g.fill(x + 3, y, x + SIDE - 7, y + 18, selected ? 0xFF2E3048 : 0xFF1E1E2C);
         g.text(font, label, x + 8, y + 5, selected ? Settings.accent() : 0xFFB0B0B8);
     }
@@ -176,6 +196,8 @@ public class ModMenuScreen extends Screen {
             settingsPage = true;
         } else if (in(mx, my, x + 3, y + 74, SIDE - 10, 18)) {
             minecraft.gui.setScreen(new MoveHudScreen());
+        } else if (in(mx, my, x + 3, y + 96, SIDE - 10, 18)) {
+            minecraft.gui.setScreen(new OptimizeScreen());
         } else if (in(mx, my, x + 3, y + H - 24, SIDE - 10, 18)) {
             onClose();
         } else if (!settingsPage) {
@@ -231,6 +253,19 @@ public class ModMenuScreen extends Screen {
         if (event.key() == Settings.menuKey) {
             onClose();
             return true;
+        }
+        if (!settingsPage) {
+            int key = event.key();
+            if (key == 259 && !search.isEmpty()) {
+                search = search.substring(0, search.length() - 1);
+                scroll = 0;
+                return true;
+            }
+            if (key == 32 || (key >= 48 && key <= 57) || (key >= 65 && key <= 90)) {
+                if (search.length() < 14) search += Character.toString(Character.toLowerCase(key));
+                scroll = 0;
+                return true;
+            }
         }
         return super.keyPressed(event);
     }

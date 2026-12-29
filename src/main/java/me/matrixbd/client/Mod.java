@@ -31,7 +31,8 @@ public enum Mod {
     SESSION("Play Time", "Utility", false, 140, 102),
     SPRINT("Auto Sprint", "Utility", false),
     ZOOM("Zoom (hold key)", "Utility", true),
-    FULLBRIGHT("Fullbright", "Utility", false);
+    FULLBRIGHT("Fullbright", "Utility", false),
+    SHULKER("Shulker Show", "Utility", true);
 
     final String label, category;
     final boolean hud, defaultOn;

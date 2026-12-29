@@ -19,6 +19,7 @@ public class MatrixBDClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Mod.load();
+        ShulkerPreview.register();
 
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath("matrixbdclient", "hud"), (g, delta) -> {
