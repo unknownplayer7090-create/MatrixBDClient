@@ -5,11 +5,14 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
+import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.List;
+import java.util.stream.Collectors;
 
-/** Presets, all off and credits. */
+/** Ready-made presets and three presets of your own. */
 public class MoreScreen extends Screen {
-    private static final String[] BUTTONS = {"PvP preset", "Survival preset", "Minimal preset", "Turn all off", "Join our Discord", "Back"};
+    private static final String[] READY = {"PvP", "Survival", "BedWars", "Turn all off"};
     private String message = "Choose a preset";
 
     public MoreScreen() {
@@ -24,41 +27,66 @@ public class MoreScreen extends Screen {
     }
 
     private int rowY(int i) {
-        return height / 2 - 70 + i * 24;
+        return height / 2 - 48 + i * 26;
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        Ui.round(g, width / 2 - 100, height / 2 - 100, 200, 214, 0xF0121219);
-        Ui.centered(g, font, message, width / 2, height / 2 - 88, Settings.accent());
-        for (int i = 0; i < BUTTONS.length; i++) {
-            Ui.button(g, font, width / 2 - 90, rowY(i), 180, 20, BUTTONS[i], mouseX, mouseY);
+        int x = width / 2;
+        Ui.round(g, x - 160, height / 2 - 100, 320, 200, 0xF0121219);
+        Ui.centered(g, font, message, x, height / 2 - 88, Settings.accent());
+        Ui.centered(g, font, "Ready presets", x - 80, height / 2 - 66, Ui.GREY);
+        Ui.centered(g, font, "My presets", x + 80, height / 2 - 66, Ui.GREY);
+        for (int i = 0; i < READY.length; i++) {
+            Ui.button(g, font, x - 150, rowY(i), 140, 22, READY[i], mouseX, mouseY);
         }
-        Ui.centered(g, font, "Matrix BD Client 1.3.0", width / 2, height / 2 + 82, Ui.WHITE);
-        Ui.centered(g, font, "Made by RealMatrixBD", width / 2, height / 2 + 96, Ui.GREY);
+        for (int i = 0; i < 3; i++) {
+            String label = "Load " + (i + 1) + (Settings.presets[i].isEmpty() ? " (empty)" : "");
+            Ui.button(g, font, x + 10, rowY(i), 92, 22, label, mouseX, mouseY);
+            Ui.button(g, font, x + 106, rowY(i), 44, 22, "Save", mouseX, mouseY);
+        }
+        Ui.button(g, font, x + 10, rowY(3), 140, 22, "Back", mouseX, mouseY);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        for (int i = 0; i < BUTTONS.length; i++) {
-            if (!Ui.in(event.x(), event.y(), width / 2 - 90, rowY(i), 180, 20)) continue;
+        int x = width / 2;
+        double mx = event.x(), my = event.y();
+        for (int i = 0; i < READY.length; i++) {
+            if (!Ui.in(mx, my, x - 150, rowY(i), 140, 22)) continue;
             switch (i) {
-                case 0 -> apply(EnumSet.of(Mod.NAME, Mod.FPS, Mod.PING, Mod.CPS, Mod.KEYS, Mod.ARMOR, Mod.EFFECTS,
+                case 0 -> apply(EnumSet.of(Mod.FPS, Mod.PING, Mod.CPS, Mod.KEYS, Mod.ARMOR, Mod.EFFECTS,
                         Mod.TOTEMS, Mod.GAPPLES, Mod.PEARLS, Mod.SPRINT, Mod.ZOOM, Mod.SHULKER));
-                case 1 -> apply(EnumSet.of(Mod.NAME, Mod.FPS, Mod.COORDS, Mod.DIRECTION, Mod.ARMOR, Mod.BIOME,
+                case 1 -> apply(EnumSet.of(Mod.FPS, Mod.COORDS, Mod.DIRECTION, Mod.ARMOR, Mod.BIOME,
                         Mod.LIGHT, Mod.FOOD, Mod.SLOTS, Mod.ZOOM, Mod.SHULKER));
-                case 2 -> apply(EnumSet.of(Mod.FPS, Mod.PING, Mod.ZOOM, Mod.SHULKER));
-                case 3 -> apply(EnumSet.noneOf(Mod.class));
-                case 4 -> {
-                    Discord.open();
-                    return true;
-                }
-                default -> {
-                    minecraft.gui.setScreen(new ModMenuScreen(false));
-                    return true;
-                }
+                case 2 -> apply(EnumSet.of(Mod.FPS, Mod.PING, Mod.CPS, Mod.KEYS, Mod.ARMOR, Mod.HELD,
+                        Mod.PEARLS, Mod.SPRINT, Mod.ZOOM));
+                default -> apply(EnumSet.noneOf(Mod.class));
             }
-            message = BUTTONS[i] + " done";
+            message = READY[i] + " done";
+            return true;
+        }
+        for (int i = 0; i < 3; i++) {
+            if (Ui.in(mx, my, x + 106, rowY(i), 44, 22)) {
+                Settings.presets[i] = Arrays.stream(Mod.values()).filter(m -> m.on)
+                        .map(Mod::name).collect(Collectors.joining(","));
+                Mod.save();
+                message = "Saved to preset " + (i + 1);
+                return true;
+            }
+            if (Ui.in(mx, my, x + 10, rowY(i), 92, 22) && !Settings.presets[i].isEmpty()) {
+                List<String> names = Arrays.asList(Settings.presets[i].split(","));
+                EnumSet<Mod> enabled = EnumSet.noneOf(Mod.class);
+                for (Mod m : Mod.values()) {
+                    if (names.contains(m.name())) enabled.add(m);
+                }
+                apply(enabled);
+                message = "Preset " + (i + 1) + " loaded";
+                return true;
+            }
+        }
+        if (Ui.in(mx, my, x + 10, rowY(3), 140, 22)) {
+            minecraft.gui.setScreen(new ModMenuScreen(false));
             return true;
         }
         return super.mouseClicked(event, doubleClick);

@@ -10,7 +10,6 @@ import java.util.Properties;
 
 /** Every feature. hud = it has a box on screen that can be moved. */
 public enum Mod {
-    NAME("Client Name", "HUD", true, 4, 4),
     FPS("FPS", "HUD", true, 4, 24),
     PING("Ping", "HUD", true, 4, 38),
     CPS("CPS", "Combat", true, 4, 52),
@@ -59,7 +58,27 @@ public enum Mod {
     SNEAK("Toggle Sneak", "Utility", false),
     LOW_ARMOR("Low Armor Alert", "Combat", false),
     YT_LIKES("Likes", "YouTube", false, 10000, 4),
-    YT_CHAT("Live Chat", "YouTube", false, 10000, 90);
+    YT_CHAT("Live Chat", "YouTube", false, 10000, 90),
+    CRYSTALS("End Crystals", "Items", false, 380, 4),
+    OBSIDIAN("Obsidian", "Items", false, 380, 18),
+    COBWEBS("Cobwebs", "Items", false, 380, 32),
+    XP_BOTTLES("XP Bottles", "Items", false, 380, 46),
+    STEAK("Steak", "Items", false, 380, 60),
+    SNOWBALLS("Snowballs", "Items", false, 380, 74),
+    TORCHES("Torches", "Items", false, 380, 88),
+    WATER("Water Buckets", "Items", false, 380, 102),
+    HELD_NAME("Held Item", "Items", false, 380, 116),
+    HELD_DUR("Durability", "Items", false, 380, 130),
+    OFFHAND("Offhand", "Items", false, 200, 130),
+    ELYTRA("Elytra", "Items", false, 200, 144),
+    ENTITIES("Entities", "World", false, 200, 158),
+    DIMENSION("Dimension", "World", false, 200, 172),
+    SEA("Sea Level", "World", false, 200, 186),
+    MAX_CPS("Best CPS", "Combat", false, 200, 200),
+    TOP_SPEED("Top Speed", "HUD", false, 200, 214),
+    SLOT("Hotbar Slot", "HUD", false, 200, 228),
+    JAVA("Java", "Utility", false, 200, 242),
+    RESOLUTION("Resolution", "Utility", false, 200, 256);
 
     final String label, category;
     final boolean hud, defaultOn;

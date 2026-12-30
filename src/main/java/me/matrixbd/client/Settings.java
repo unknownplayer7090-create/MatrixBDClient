@@ -12,6 +12,7 @@ final class Settings {
     static int hudOpacity = 60;    // percent
     static int color = 0;
     static int cosmetic = 0;
+    static final String[] presets = {"", "", ""};
     static boolean youtubeUnlocked = false;
     static String apiKey = "";
     static String videoId = "";
@@ -57,6 +58,7 @@ final class Settings {
         hudOpacity = number(p, "hudOpacity", hudOpacity, 100);
         color = number(p, "color", color, COLORS.length - 1);
         cosmetic = number(p, "cosmetic", 0, 7);
+        for (int i = 0; i < 3; i++) presets[i] = p.getProperty("preset" + i, "");
         youtubeUnlocked = Boolean.parseBoolean(p.getProperty("youtubeUnlocked", "false"));
         apiKey = p.getProperty("apiKey", "");
         videoId = p.getProperty("videoId", "");
@@ -72,6 +74,7 @@ final class Settings {
         p.setProperty("hudOpacity", String.valueOf(hudOpacity));
         p.setProperty("color", String.valueOf(color));
         p.setProperty("cosmetic", String.valueOf(cosmetic));
+        for (int i = 0; i < 3; i++) p.setProperty("preset" + i, presets[i]);
         p.setProperty("youtubeUnlocked", String.valueOf(youtubeUnlocked));
         p.setProperty("apiKey", apiKey);
         p.setProperty("videoId", videoId);

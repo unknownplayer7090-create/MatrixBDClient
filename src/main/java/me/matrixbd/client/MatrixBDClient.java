@@ -5,7 +5,9 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -44,12 +46,16 @@ public class MatrixBDClient implements ClientModInitializer {
             }
             if (Mod.LOW_ARMOR.on) lowArmor(g, mc);
 
-            // Watermark: always in the bottom right corner
-            String brand = "Matrix BD Client";
-            int bx = g.guiWidth() - mc.font.width(brand) - 24;
-            int by = g.guiHeight() - 20;
-            g.blit(RenderPipelines.GUI_TEXTURED, LOGO, bx, by, 0.0f, 0.0f, 18, 18, 18, 18);
-            g.text(mc.font, brand, bx + 20, by + 5, Ui.WHITE);
+            // Watermark: always in the bottom right corner, "MatrixBD" in bold
+            Component brand = Component.literal("MatrixBD").withStyle(ChatFormatting.BOLD);
+            int bw = mc.font.width(brand);
+            int bx = g.guiWidth() - bw - mc.font.width(" Client") - 28;
+            int by = g.guiHeight() - 24;
+            g.blit(RenderPipelines.GUI_TEXTURED, LOGO, bx, by, 0.0f, 0.0f, 22, 22, 22, 22);
+            float hue = (System.currentTimeMillis() % 4000) / 4000f;
+            g.text(mc.font, brand, bx + 25, by + 7, Settings.rainbowTitle
+                    ? 0xFF000000 | java.awt.Color.HSBtoRGB(hue, 0.5f, 1f) : Settings.accent());
+            g.text(mc.font, " Client", bx + 25 + bw, by + 7, Ui.WHITE);
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
@@ -69,7 +75,7 @@ public class MatrixBDClient implements ClientModInitializer {
         shiftWasDown = shift;
 
         // Zoom while C is held, then put the old FOV back
-        boolean zoom = Mod.ZOOM.on && playing && InputConstants.isKeyDown(client.getWindow(), Settings.zoomKey);
+        boolean zoom = Mod.ZOOM.on && playing && Settings.zoomKey > 0 && InputConstants.isKeyDown(client.getWindow(), Settings.zoomKey);
         if (zoom && normalFov == null) {
             normalFov = client.options.fov().get();
             client.options.fov().set(30);
@@ -93,7 +99,7 @@ public class MatrixBDClient implements ClientModInitializer {
 
         if (client.player != null) {
             Freelook.update(client, Mod.FREELOOK.on && playing
-                    && InputConstants.isKeyDown(client.getWindow(), Settings.freelookKey));
+                    && Settings.freelookKey > 0 && InputConstants.isKeyDown(client.getWindow(), Settings.freelookKey));
         } else {
             Freelook.active = false;
         }
@@ -109,7 +115,7 @@ public class MatrixBDClient implements ClientModInitializer {
         // Keybinds that switch single mods on and off
         boolean changed = false;
         for (Mod m : Mod.values()) {
-            boolean down = m.key > 0 && InputConstants.isKeyDown(client.getWindow(), m.key);
+            boolean down = (m == Mod.SPRINT || m == Mod.SNEAK || m == Mod.FULLBRIGHT) && m.key > 0 && InputConstants.isKeyDown(client.getWindow(), m.key);
             if (down && !keyWasDown[m.ordinal()] && playing) {
                 m.on = !m.on;
                 changed = true;
@@ -131,6 +137,7 @@ public class MatrixBDClient implements ClientModInitializer {
 
         if (client.player != null) {
             Hud.speed = Math.hypot(client.player.getX() - lastX, client.player.getZ() - lastZ) * 20;
+            if (Hud.speed < 100) Hud.topSpeed = Math.max(Hud.topSpeed, Hud.speed);
             lastX = client.player.getX();
             lastZ = client.player.getZ();
         }

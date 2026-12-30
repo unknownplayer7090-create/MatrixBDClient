@@ -26,7 +26,8 @@ final class Hud {
     private static final ArrayDeque<Long> RIGHT = new ArrayDeque<>();
     private static final long START = System.currentTimeMillis();
     private static boolean leftDown, rightDown;
-    static double speed;
+    static double speed, topSpeed;
+    private static int bestCps;
 
     static void countClicks(Minecraft mc) {
         long now = System.currentTimeMillis();
@@ -38,11 +39,11 @@ final class Hud {
         rightDown = right;
         while (!LEFT.isEmpty() && now - LEFT.peek() > 1000) LEFT.poll();
         while (!RIGHT.isEmpty() && now - RIGHT.peek() > 1000) RIGHT.poll();
+        bestCps = Math.max(bestCps, LEFT.size());
     }
 
     static int width(Mod m, Minecraft mc) {
         return switch (m) {
-            case NAME -> mc.font.width("MATRIX BD CLIENT") + 14;
             case KEYS -> 64;
             case ARMOR -> 40;
             case EFFECTS -> 130;
@@ -53,7 +54,6 @@ final class Hud {
 
     static int height(Mod m) {
         return switch (m) {
-            case NAME -> 17;
             case KEYS -> 86;
             case ARMOR -> 94;
             case EFFECTS -> 50;
@@ -96,19 +96,6 @@ final class Hud {
         int y = 0;
         int w = width(m, mc);
         switch (m) {
-            case NAME -> {
-                Ui.round(g, x, y, w, 17, back(m));
-                int tx = x + 7;
-                String title = "MATRIX BD CLIENT";
-                for (int i = 0; i < title.length(); i++) {
-                    String letter = String.valueOf(title.charAt(i));
-                    float hue = ((System.currentTimeMillis() + i * 150L) % 4000) / 4000f;
-                    int color = Settings.rainbowTitle
-                            ? 0xFF000000 | java.awt.Color.HSBtoRGB(hue, 0.6f, 1f) : m.accent();
-                    g.text(mc.font, letter, tx, y + 5, color);
-                    tx += mc.font.width(letter);
-                }
-            }
             case KEYS -> {
                 key(m, g, mc, mc.options.keyUp, "W", x + 22, y, 20);
                 key(m, g, mc, mc.options.keyLeft, "A", x, y + 22, 20);
@@ -200,6 +187,16 @@ final class Hud {
         return String.valueOf(free);
     }
 
+    private static String durability(ItemStack stack) {
+        return stack.isDamageableItem() ? String.valueOf(stack.getMaxDamage() - stack.getDamageValue()) : "-";
+    }
+
+    private static String entities(Minecraft mc) {
+        int total = 0;
+        for (var ignored : mc.level.entitiesForRendering()) total++;
+        return String.valueOf(total);
+    }
+
     private static String value(Mod m, Minecraft mc) {
         return switch (m) {
             // Fake FPS only changes the number shown, not the real speed
@@ -252,6 +249,26 @@ final class Hud {
             case DATE -> java.time.LocalDate.now().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
             case FALL -> String.format("%.1f", (double) mc.player.fallDistance);
             case YT_LIKES -> YouTube.likes;
+            case CRYSTALS -> String.valueOf(count(mc, Items.END_CRYSTAL));
+            case OBSIDIAN -> String.valueOf(count(mc, Items.OBSIDIAN));
+            case COBWEBS -> String.valueOf(count(mc, Items.COBWEB));
+            case XP_BOTTLES -> String.valueOf(count(mc, Items.EXPERIENCE_BOTTLE));
+            case STEAK -> String.valueOf(count(mc, Items.COOKED_BEEF));
+            case SNOWBALLS -> String.valueOf(count(mc, Items.SNOWBALL));
+            case TORCHES -> String.valueOf(count(mc, Items.TORCH));
+            case WATER -> String.valueOf(count(mc, Items.WATER_BUCKET));
+            case HELD_NAME -> mc.player.getMainHandItem().isEmpty() ? "-" : mc.player.getMainHandItem().getHoverName().getString();
+            case HELD_DUR -> durability(mc.player.getMainHandItem());
+            case OFFHAND -> mc.player.getOffhandItem().isEmpty() ? "-" : mc.player.getOffhandItem().getHoverName().getString();
+            case ELYTRA -> durability(mc.player.getItemBySlot(EquipmentSlot.CHEST));
+            case ENTITIES -> entities(mc);
+            case DIMENSION -> mc.level.dimension().identifier().getPath().replace('_', ' ');
+            case SEA -> String.valueOf(mc.player.getBlockY() - 63);
+            case MAX_CPS -> String.valueOf(bestCps);
+            case TOP_SPEED -> String.format("%.1f b/s", topSpeed);
+            case SLOT -> String.valueOf(mc.player.getInventory().getSelectedSlot() + 1);
+            case JAVA -> String.valueOf(Runtime.version().feature());
+            case RESOLUTION -> mc.getWindow().getScreenWidth() + "x" + mc.getWindow().getScreenHeight();
             default -> "";
         };
     }

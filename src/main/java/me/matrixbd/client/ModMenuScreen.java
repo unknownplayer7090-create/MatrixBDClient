@@ -10,24 +10,16 @@ import java.util.Arrays;
 import java.util.List;
 
 public class ModMenuScreen extends Screen {
-    private static final int W = 400;
-    private static final int H = 230;
-    private static final int SIDE = 62;
-    private static final String[] NAMES = {"Matrix BD title screen", "Rainbow title", "Show client name",
-            "Menu dim", "HUD background", "Accent color"};
-    private static final String[] INFO = {"Use our own main menu", "Moving colors on the client name",
-            "Client name at the top of the HUD", "Darkness behind this menu", "Darkness of the HUD boxes",
-            "Click to change"};
+    private static final int W = 400, H = 230, SIDE = 62, PER_PAGE = 15;
+    private static final String[] TABS = {"Presets", "Mods", "Optimize", "YouTube"};
+    private static final String[] CATEGORIES = {"All", "HUD", "Combat", "Utility", "World", "Items"};
+    private static final String[] NAMES = {"Matrix BD title screen", "Rainbow watermark", "Menu dim",
+            "HUD background", "Accent color"};
 
-    private static final String[] CATEGORIES = {"All", "HUD", "Combat", "Utility", "World"};
-    private String category = "All";
-    private int scroll;
-    private boolean settingsPage;
-    private int dragging = -1;
-    private String search = "";
+    private final boolean settingsPage;
+    private String category = "All", search = "";
     private boolean searching;
-    private final float[] knobs = new float[Mod.values().length];
-    private final long opened = System.currentTimeMillis();
+    private int scroll, dragging = -1;
 
     public ModMenuScreen(boolean settings) {
         super(Component.literal("Matrix BD Client"));
@@ -42,10 +34,6 @@ public class ModMenuScreen extends Screen {
         return (height - H) / 2;
     }
 
-    private static boolean in(double mx, double my, int x, int y, int w, int h) {
-        return mx >= x && mx < x + w && my >= y && my < y + h;
-    }
-
     private List<Mod> shown() {
         return Arrays.stream(Mod.values())
                 .filter(m -> !m.category.equals("YouTube"))
@@ -58,219 +46,162 @@ public class ModMenuScreen extends Screen {
     }
 
     private int cardY(int i) {
-        return top() + 52 + (i / 3 - scroll) * 43;
+        return top() + 50 + (i / 3 - scroll) * 35;
     }
 
     private int rowY(int i) {
-        return top() + 36 + i * 31;
-    }
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        int x = left();
-        int y = top();
-        int accent = Settings.accent();
-        g.fill(0, 0, width, height, (Settings.menuDim * 255 / 100) << 24);
-        float left = 1 - Math.min(1f, (System.currentTimeMillis() - opened) / 220f);
-        g.pose().pushMatrix();
-        g.pose().translate(0, left * left * left * 40);
-
-        // Sidebar
-        Ui.round(g, x, y, SIDE - 4, H, 0xF00C0C12);
-        g.text(font, "MBD", x + 20, y + 10, accent);
-        tab(g, mouseX, mouseY, y + 30, "Mods", !settingsPage);
-        tab(g, mouseX, mouseY, y + 52, "Settings", settingsPage);
-        tab(g, mouseX, mouseY, y + 74, "Edit", false);
-        tab(g, mouseX, mouseY, y + 96, "Optimize", false);
-        tab(g, mouseX, mouseY, y + 118, "Presets", false);
-        tab(g, mouseX, mouseY, y + 140, "YouTube", false);
-        tab(g, mouseX, mouseY, y + H - 24, "Close", false);
-
-        // Main panel
-        Ui.round(g, x + SIDE, y, W - SIDE, H, 0xEC121219);
-        g.text(font, settingsPage ? "General" : "Mods", x + SIDE + 10, y + 12, 0xFFFFFFFF);
-
-        if (!settingsPage) {
-            // Clickable search box
-            int bx = x + W - 124;
-            Ui.round(g, bx, y + 7, 116, 16, searching ? 0xFF2E3048 : 0xFF1E1E2A);
-            if (searching) g.fill(bx + 3, y + 22, bx + 113, y + 23, accent);
-            String cursor = searching && System.currentTimeMillis() / 500 % 2 == 0 ? "_" : "";
-            String shownText = search.isEmpty() && !searching ? "Search mods..." : search + cursor;
-            g.text(font, shownText, bx + 6, y + 11, search.isEmpty() ? Ui.GREY : Ui.WHITE);
-            if (!search.isEmpty()) g.text(font, "x", bx + 105, y + 11, Ui.GREY);
-        }
-
-        if (settingsPage) {
-            drawSettings(g, mouseX, mouseY);
-        } else {
-            for (int c = 0; c < CATEGORIES.length; c++) {
-                int cx = x + SIDE + 4 + c * 56;
-                boolean selected = category.equals(CATEGORIES[c]);
-                Ui.round(g, cx, y + 28, 52, 16, selected ? Settings.accent() : 0xFF22222E);
-                Ui.centered(g, font, CATEGORIES[c], cx + 26, y + 32, selected ? 0xFF000000 : Ui.WHITE);
-            }
-            List<Mod> mods = shown();
-            for (int i = scroll * 3; i < Math.min(mods.size(), scroll * 3 + 12); i++) {
-                Mod mod = mods.get(i);
-                int cx = cardX(i);
-                int cy = cardY(i);
-                boolean hover = Ui.in(mouseX, mouseY, cx, cy, 106, 39);
-                Ui.round(g, cx, cy, 106, 39, hover ? 0xFF282836 : 0xFF1B1B25);
-                g.text(font, mod.label, cx + 7, cy + 7, Ui.WHITE);
-                g.text(font, mod.on ? "On" : "Off", cx + 7, cy + 24, mod.on ? Settings.accent() : Ui.GREY);
-                // Settings button of this mod
-                boolean gear = Ui.in(mouseX, mouseY, cx + 34, cy + 21, 40, 14);
-                Ui.round(g, cx + 34, cy + 21, 40, 14, gear ? 0xFF3A3A50 : 0xFF262634);
-                Ui.centered(g, font, "Edit", cx + 54, cy + 24, Ui.WHITE);
-                // The switch knob slides towards its new position
-                int k = mod.ordinal();
-                float target = mod.on ? 1f : 0f;
-                knobs[k] += (target - knobs[k]) * Math.min(1f, delta * 0.45f);
-                Ui.round(g, cx + 80, cy + 23, 20, 10, mod.on ? accent : 0xFF45454F);
-                Ui.round(g, cx + 81 + Math.round(knobs[k] * 10), cy + 24, 8, 8, Ui.WHITE);
-            }
-        }
-        g.pose().popMatrix();
-    }
-
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        int max = Math.max(0, (shown().size() + 2) / 3 - 4);
-        scroll = Math.max(0, Math.min(max, scroll - (int) Math.signum(scrollY)));
-        return true;
-    }
-
-    private void tab(GuiGraphicsExtractor g, int mouseX, int mouseY, int y, String label, boolean selected) {
-        int x = left();
-        boolean hover = in(mouseX, mouseY, x + 3, y, SIDE - 10, 18);
-        if (hover) x += 2;  // small slide on hover
-        if (selected || hover) g.fill(x + 3, y, x + SIDE - 7, y + 18, selected ? 0xFF2E3048 : 0xFF1E1E2C);
-        g.text(font, label, x + 8, y + 5, selected ? Settings.accent() : 0xFFB0B0B8);
-    }
-
-    private void drawSettings(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        int x = left() + SIDE + 10;
-        int right = left() + W - 10;
-
-        boolean hover = in(mouseX, mouseY, right - 40, top() + 8, 40, 16);
-        g.fill(right - 40, top() + 8, right, top() + 24, hover ? 0xFF34344A : 0xFF222230);
-        g.text(font, "Reset", right - 33, top() + 12, 0xFFFFFFFF);
-
-        Ui.button(g, font, right - 86, top() + 8, 40, 16, "Keys", mouseX, mouseY);
-
-        for (int i = 0; i < NAMES.length; i++) {
-            int y = rowY(i);
-            g.text(font, NAMES[i], x, y + 4, 0xFFFFFFFF);
-            g.text(font, INFO[i], x, y + 16, 0xFF808088);
-            g.fill(x, y + 28, right, y + 29, 0x30FFFFFF);
-        }
-        Ui.toggle(g, right - 22, rowY(0) + 8, Settings.titleScreen);
-        Ui.toggle(g, right - 22, rowY(1) + 8, Settings.rainbowTitle);
-        Ui.toggle(g, right - 22, rowY(2) + 8, Mod.NAME.on);
-        slider(g, rowY(3), Settings.menuDim);
-        slider(g, rowY(4), Settings.hudOpacity);
-
-        int y = rowY(5) + 6;
-        g.fill(right - 60, y, right, y + 17, 0xFF222230);
-        g.text(font, Settings.COLOR_NAMES[Settings.color], right - 54, y + 5, Settings.accent());
+        return top() + 36 + i * 34;
     }
 
     private int sliderX() {
         return left() + W - 120;
     }
 
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        int x = left(), y = top(), accent = Settings.accent();
+        g.fill(0, 0, width, height, (Settings.menuDim * 255 / 100) << 24);
+        Ui.round(g, x, y, SIDE - 4, H, 0xF00C0C12);
+        Ui.round(g, x + SIDE, y, W - SIDE, H, 0xEC121219);
+        g.text(font, "MBD", x + 20, y + 10, accent);
+        for (int i = 0; i < TABS.length; i++) {
+            Ui.button(g, font, x + 3, y + 30 + i * 24, SIDE - 10, 20, TABS[i], mouseX, mouseY);
+        }
+        if (!settingsPage) g.fill(x + 3, y + 57, x + 5, y + 71, accent);
+        Ui.button(g, font, x + 3, y + H - 24, SIDE - 10, 20, "Close", mouseX, mouseY);
+        g.text(font, settingsPage ? "Settings" : "Mods", x + SIDE + 10, y + 11, Ui.WHITE);
+        if (settingsPage) drawSettings(g, mouseX, mouseY);
+        else drawMods(g, mouseX, mouseY, accent);
+    }
+
+    private void drawMods(GuiGraphicsExtractor g, int mouseX, int mouseY, int accent) {
+        int x = left(), y = top();
+        int bx = x + W - 124;
+        Ui.round(g, bx, y + 7, 116, 16, searching ? 0xFF2E3048 : 0xFF1E1E2A);
+        String text = search.isEmpty() && !searching ? "Search mods..." : search + (searching ? "_" : "");
+        g.text(font, text, bx + 6, y + 11, search.isEmpty() ? Ui.GREY : Ui.WHITE);
+        if (!search.isEmpty()) g.text(font, "x", bx + 105, y + 11, Ui.GREY);
+
+        for (int c = 0; c < CATEGORIES.length; c++) {
+            int cx = x + SIDE + 4 + c * 55;
+            boolean selected = category.equals(CATEGORIES[c]);
+            Ui.round(g, cx, y + 28, 52, 16, selected ? accent : 0xFF22222E);
+            Ui.centered(g, font, CATEGORIES[c], cx + 26, y + 32, selected ? 0xFF000000 : Ui.WHITE);
+        }
+        List<Mod> mods = shown();
+        for (int i = scroll * 3; i < Math.min(mods.size(), scroll * 3 + PER_PAGE); i++) {
+            Mod mod = mods.get(i);
+            int cx = cardX(i), cy = cardY(i);
+            boolean hover = Ui.in(mouseX, mouseY, cx, cy, 106, 31);
+            Ui.round(g, cx, cy, 106, 31, hover ? 0xFF282836 : 0xFF1B1B25);
+            g.text(font, font.plainSubstrByWidth(mod.label, 84), cx + 6, cy + 5, Ui.WHITE);
+            gear(g, cx + 94, cy + 3, Ui.in(mouseX, mouseY, cx + 92, cy + 1, 13, 13) ? accent : Ui.GREY);
+            Ui.toggle(g, cx + 6, cy + 17, mod.on);
+            g.text(font, mod.on ? "On" : "Off", cx + 31, cy + 18, mod.on ? accent : Ui.GREY);
+        }
+    }
+
+    /** A small settings wheel. */
+    private static void gear(GuiGraphicsExtractor g, int x, int y, int color) {
+        g.fill(x + 3, y, x + 6, y + 9, color);
+        g.fill(x, y + 3, x + 9, y + 6, color);
+        g.fill(x + 1, y + 1, x + 8, y + 8, color);
+        g.fill(x + 3, y + 3, x + 6, y + 6, 0xFF1B1B25);
+    }
+
+    private void drawSettings(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        int x = left() + SIDE + 10, right = left() + W - 10;
+        Ui.button(g, font, right - 86, top() + 8, 40, 16, "Keys", mouseX, mouseY);
+        Ui.button(g, font, right - 40, top() + 8, 40, 16, "Reset", mouseX, mouseY);
+        for (int i = 0; i < NAMES.length; i++) {
+            g.text(font, NAMES[i], x, rowY(i) + 10, Ui.WHITE);
+            g.fill(x, rowY(i) + 30, right, rowY(i) + 31, 0x30FFFFFF);
+        }
+        Ui.toggle(g, right - 22, rowY(0) + 9, Settings.titleScreen);
+        Ui.toggle(g, right - 22, rowY(1) + 9, Settings.rainbowTitle);
+        slider(g, rowY(2), Settings.menuDim);
+        slider(g, rowY(3), Settings.hudOpacity);
+        Ui.button(g, font, right - 60, rowY(4) + 5, 60, 18, Settings.COLOR_NAMES[Settings.color], mouseX, mouseY);
+    }
+
     private void slider(GuiGraphicsExtractor g, int y, int value) {
         int x = sliderX();
         g.fill(x, y + 12, x + 80, y + 15, 0xFF50505C);
         g.fill(x, y + 12, x + value * 80 / 100, y + 15, Settings.accent());
-        int knob = x + value * 80 / 100;
-        g.fill(knob - 3, y + 9, knob + 3, y + 18, 0xFFFFFFFF);
-        g.text(font, value + "%", x + 87, y + 10, 0xFFFFFFFF);
+        g.fill(x + value * 80 / 100 - 3, y + 9, x + value * 80 / 100 + 3, y + 18, Ui.WHITE);
+        g.text(font, value + "%", x + 87, y + 10, Ui.WHITE);
     }
 
     private void slide(double mouseX) {
         int value = (int) Math.round(Math.max(0, Math.min(100, (mouseX - sliderX()) * 100 / 80)));
-        if (dragging == 3) Settings.menuDim = value;
-        if (dragging == 4) Settings.hudOpacity = value;
+        if (dragging == 2) Settings.menuDim = value;
+        if (dragging == 3) Settings.hudOpacity = value;
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 1 && !settingsPage) {
-            List<Mod> mods = shown();
-            for (int i = scroll * 3; i < Math.min(mods.size(), scroll * 3 + 12); i++) {
-                if (in(event.x(), event.y(), cardX(i), cardY(i), 106, 39)) {
-                    minecraft.gui.setScreen(new ModSettingsScreen(mods.get(i)));
-                    return true;
-                }
-            }
+        double mx = event.x(), my = event.y();
+        int x = left(), y = top(), right = x + W - 10;
+        for (int i = 0; i < TABS.length; i++) {
+            if (!Ui.in(mx, my, x + 3, y + 30 + i * 24, SIDE - 10, 20)) continue;
+            minecraft.gui.setScreen(switch (i) {
+                case 0 -> new MoreScreen();
+                case 1 -> new ModMenuScreen(false);
+                case 2 -> new OptimizeScreen();
+                default -> new YouTubeScreen();
+            });
+            return true;
         }
-        if (event.button() != 0) return super.mouseClicked(event, doubleClick);
-        double mx = event.x();
-        double my = event.y();
-        int x = left();
-        int y = top();
-        int right = x + W - 10;
-
-        searching = !settingsPage && in(mx, my, x + W - 124, y + 7, 116, 16);
+        if (Ui.in(mx, my, x + 3, y + H - 24, SIDE - 10, 20)) {
+            onClose();
+            return true;
+        }
+        if (settingsPage) {
+            if (Ui.in(mx, my, right - 86, y + 8, 40, 16)) {
+                minecraft.gui.setScreen(new KeybindScreen());
+            } else if (Ui.in(mx, my, right - 40, y + 8, 40, 16)) {
+                Settings.reset();
+            } else if (Ui.in(mx, my, right - 22, rowY(0) + 9, 20, 10)) {
+                Settings.titleScreen = !Settings.titleScreen;
+            } else if (Ui.in(mx, my, right - 22, rowY(1) + 9, 20, 10)) {
+                Settings.rainbowTitle = !Settings.rainbowTitle;
+            } else if (Ui.in(mx, my, sliderX() - 3, rowY(2) + 6, 86, 16)) {
+                dragging = 2;
+                slide(mx);
+            } else if (Ui.in(mx, my, sliderX() - 3, rowY(3) + 6, 86, 16)) {
+                dragging = 3;
+                slide(mx);
+            } else if (Ui.in(mx, my, right - 60, rowY(4) + 5, 60, 18)) {
+                Settings.color = (Settings.color + 1) % Settings.COLOR_NAMES.length;
+            }
+            Mod.save();
+            return true;
+        }
+        searching = Ui.in(mx, my, x + W - 124, y + 7, 116, 16);
         if (searching) {
             if (mx >= x + W - 24) search = "";
             category = "All";
             scroll = 0;
         }
-
-        if (in(mx, my, x + 3, y + 30, SIDE - 10, 18)) {
-            settingsPage = false;
-        } else if (in(mx, my, x + 3, y + 52, SIDE - 10, 18)) {
-            settingsPage = true;
-        } else if (in(mx, my, x + 3, y + 74, SIDE - 10, 18)) {
-            minecraft.gui.setScreen(new MoveHudScreen());
-        } else if (in(mx, my, x + 3, y + 96, SIDE - 10, 18)) {
-            minecraft.gui.setScreen(new OptimizeScreen());
-        } else if (in(mx, my, x + 3, y + 118, SIDE - 10, 18)) {
-            minecraft.gui.setScreen(new MoreScreen());
-        } else if (in(mx, my, x + 3, y + 140, SIDE - 10, 18)) {
-            minecraft.gui.setScreen(new YouTubeScreen());
-        } else if (in(mx, my, x + 3, y + H - 24, SIDE - 10, 18)) {
-            onClose();
-        } else if (!settingsPage) {
-            for (int c = 0; c < CATEGORIES.length; c++) {
-                if (in(mx, my, x + SIDE + 4 + c * 56, y + 28, 52, 16)) {
-                    category = CATEGORIES[c];
-                    scroll = 0;
-                }
+        for (int c = 0; c < CATEGORIES.length; c++) {
+            if (Ui.in(mx, my, x + SIDE + 4 + c * 55, y + 28, 52, 16)) {
+                category = CATEGORIES[c];
+                scroll = 0;
+                return true;
             }
-            List<Mod> mods = shown();
-            for (int i = scroll * 3; i < Math.min(mods.size(), scroll * 3 + 12); i++) {
-                if (!in(mx, my, cardX(i), cardY(i), 106, 39)) continue;
-                if (in(mx, my, cardX(i) + 34, cardY(i) + 21, 40, 14)) {
-                    minecraft.gui.setScreen(new ModSettingsScreen(mods.get(i)));
-                } else {
-                    mods.get(i).on = !mods.get(i).on;
-                }
-            }
-        } else if (in(mx, my, right - 86, y + 8, 40, 16)) {
-            minecraft.gui.setScreen(new KeybindScreen());
-        } else if (in(mx, my, right - 40, y + 8, 40, 16)) {
-            Settings.reset();
-            Mod.NAME.on = true;
-        } else if (in(mx, my, right - 24, rowY(0) + 8, 24, 12)) {
-            Settings.titleScreen = !Settings.titleScreen;
-        } else if (in(mx, my, right - 24, rowY(1) + 8, 24, 12)) {
-            Settings.rainbowTitle = !Settings.rainbowTitle;
-        } else if (in(mx, my, right - 24, rowY(2) + 8, 24, 12)) {
-            Mod.NAME.on = !Mod.NAME.on;
-        } else if (in(mx, my, sliderX() - 3, rowY(3) + 6, 86, 16)) {
-            dragging = 3;
-            slide(mx);
-        } else if (in(mx, my, sliderX() - 3, rowY(4) + 6, 86, 16)) {
-            dragging = 4;
-            slide(mx);
-        } else if (in(mx, my, right - 60, rowY(5) + 6, 60, 17)) {
-            Settings.color = (Settings.color + 1) % Settings.COLOR_NAMES.length;
         }
-        Mod.save();
+        List<Mod> mods = shown();
+        for (int i = scroll * 3; i < Math.min(mods.size(), scroll * 3 + PER_PAGE); i++) {
+            int cx = cardX(i), cy = cardY(i);
+            if (!Ui.in(mx, my, cx, cy, 106, 31)) continue;
+            if (event.button() == 1 || Ui.in(mx, my, cx + 92, cy + 1, 13, 13)) {
+                minecraft.gui.setScreen(new ModSettingsScreen(mods.get(i)));
+            } else {
+                mods.get(i).on = !mods.get(i).on;
+                Mod.save();
+            }
+            break;
+        }
         return true;
     }
 
@@ -288,13 +219,20 @@ public class ModMenuScreen extends Screen {
     }
 
     @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        int max = Math.max(0, (shown().size() + 2) / 3 - PER_PAGE / 3);
+        scroll = Math.max(0, Math.min(max, scroll - (int) Math.signum(scrollY)));
+        return true;
+    }
+
+    @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == Settings.menuKey) {
+        int key = event.key();
+        if (key == Settings.menuKey) {
             onClose();
             return true;
         }
         if (!settingsPage) {
-            int key = event.key();
             if (key == 259 && !search.isEmpty()) {
                 search = search.substring(0, search.length() - 1);
                 scroll = 0;

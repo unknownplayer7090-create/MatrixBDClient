@@ -2,7 +2,6 @@ package me.matrixbd.client;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
@@ -88,7 +87,7 @@ public class MatrixTitleScreen extends Screen {
         Ui.button(g, font, 8, height / 2 + 13, 84, 22, "MC Menu", mouseX, mouseY);
         Ui.button(g, font, width / 2 - 35, height - 26, 70, 18, "Options", mouseX, mouseY);
         Ui.button(g, font, width / 2 + 39, height - 26, 70, 18, "Discord", mouseX, mouseY);
-        g.text(font, "v1.3.0 by RealMatrixBD", 6, height - 12, 0x90FFFFFF);
+        g.text(font, "v1.4.0 by RealMatrixBD", 6, height - 12, 0x90FFFFFF);
     }
 
     @Override
@@ -121,7 +120,7 @@ public class MatrixTitleScreen extends Screen {
         }
         if (event.button() == 0 && Ui.in(event.x(), event.y(), 8, height / 2 + 13, 84, 22)) {
             MatrixBDClient.vanillaMenu = true;
-            minecraft.gui.setScreen(new TitleScreen());
+            minecraft.gui.setScreen(new VanillaMenu());
             return true;
         }
         return super.mouseClicked(event, doubleClick);
