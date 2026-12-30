@@ -17,7 +17,9 @@ public class MoreScreen extends Screen {
     }
 
     private static void apply(EnumSet<Mod> enabled) {
-        for (Mod m : Mod.values()) m.on = enabled.contains(m);
+        for (Mod m : Mod.values()) {
+            if (!m.category.equals("YouTube")) m.on = enabled.contains(m);
+        }
         Mod.save();
     }
 
@@ -32,7 +34,7 @@ public class MoreScreen extends Screen {
         for (int i = 0; i < BUTTONS.length; i++) {
             Ui.button(g, font, width / 2 - 90, rowY(i), 180, 20, BUTTONS[i], mouseX, mouseY);
         }
-        Ui.centered(g, font, "Matrix BD Client 1.2.0", width / 2, height / 2 + 82, Ui.WHITE);
+        Ui.centered(g, font, "Matrix BD Client 1.3.0", width / 2, height / 2 + 82, Ui.WHITE);
         Ui.centered(g, font, "Made by RealMatrixBD", width / 2, height / 2 + 96, Ui.GREY);
     }
 

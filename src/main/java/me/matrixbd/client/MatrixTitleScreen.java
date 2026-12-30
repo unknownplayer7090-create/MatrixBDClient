@@ -2,6 +2,7 @@ package me.matrixbd.client;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
@@ -81,9 +82,13 @@ public class MatrixTitleScreen extends Screen {
             Ui.button(g, font, buttonX(), buttonY(i), BUTTON_WIDTH, BUTTON_HEIGHT, LABELS[i], mouseX, mouseY);
         }
         Ui.button(g, font, width - 24, 6, 18, 18, "X", mouseX, mouseY);
+        g.blit(RenderPipelines.GUI_TEXTURED, LOGO, 6, 4, 0.0f, 0.0f, 24, 24, 24, 24);
+        g.text(font, "Matrix BD Client", 34, 12, 0xFFFFFFFF);
+        Ui.button(g, font, 8, height / 2 - 14, 84, 22, "Cosmetics", mouseX, mouseY);
+        Ui.button(g, font, 8, height / 2 + 13, 84, 22, "MC Menu", mouseX, mouseY);
         Ui.button(g, font, width / 2 - 35, height - 26, 70, 18, "Options", mouseX, mouseY);
         Ui.button(g, font, width / 2 + 39, height - 26, 70, 18, "Discord", mouseX, mouseY);
-        g.text(font, "Matrix BD Client 1.2.0 by RealMatrixBD", 6, 8, 0x90FFFFFF);
+        g.text(font, "v1.3.0 by RealMatrixBD", 6, height - 12, 0x90FFFFFF);
     }
 
     @Override
@@ -108,6 +113,15 @@ public class MatrixTitleScreen extends Screen {
         }
         if (event.button() == 0 && Ui.in(event.x(), event.y(), width / 2 + 39, height - 26, 70, 18)) {
             Discord.open();
+            return true;
+        }
+        if (event.button() == 0 && Ui.in(event.x(), event.y(), 8, height / 2 - 14, 84, 22)) {
+            minecraft.gui.setScreen(new CosmeticsScreen(this));
+            return true;
+        }
+        if (event.button() == 0 && Ui.in(event.x(), event.y(), 8, height / 2 + 13, 84, 22)) {
+            MatrixBDClient.vanillaMenu = true;
+            minecraft.gui.setScreen(new TitleScreen());
             return true;
         }
         return super.mouseClicked(event, doubleClick);

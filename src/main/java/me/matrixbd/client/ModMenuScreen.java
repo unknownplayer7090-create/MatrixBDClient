@@ -48,6 +48,7 @@ public class ModMenuScreen extends Screen {
 
     private List<Mod> shown() {
         return Arrays.stream(Mod.values())
+                .filter(m -> !m.category.equals("YouTube"))
                 .filter(m -> category.equals("All") || m.category.equals(category))
                 .filter(m -> m.label.toLowerCase().contains(search)).toList();
     }
@@ -82,6 +83,7 @@ public class ModMenuScreen extends Screen {
         tab(g, mouseX, mouseY, y + 74, "Edit", false);
         tab(g, mouseX, mouseY, y + 96, "Optimize", false);
         tab(g, mouseX, mouseY, y + 118, "Presets", false);
+        tab(g, mouseX, mouseY, y + 140, "YouTube", false);
         tab(g, mouseX, mouseY, y + H - 24, "Close", false);
 
         // Main panel
@@ -228,6 +230,8 @@ public class ModMenuScreen extends Screen {
             minecraft.gui.setScreen(new OptimizeScreen());
         } else if (in(mx, my, x + 3, y + 118, SIDE - 10, 18)) {
             minecraft.gui.setScreen(new MoreScreen());
+        } else if (in(mx, my, x + 3, y + 140, SIDE - 10, 18)) {
+            minecraft.gui.setScreen(new YouTubeScreen());
         } else if (in(mx, my, x + 3, y + H - 24, SIDE - 10, 18)) {
             onClose();
         } else if (!settingsPage) {

@@ -6,12 +6,20 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
 public class MatrixBDClient implements ClientModInitializer {
+    private static final Identifier LOGO = Identifier.fromNamespaceAndPath("matrixbdclient", "logo.png");
+    static boolean vanillaMenu;
+    private final boolean[] keyWasDown = new boolean[Mod.values().length];
+    private boolean sneaking;
     private boolean shiftWasDown, sprinting, brightened;
     private Integer normalFov;
     private double lastX, lastZ;
@@ -34,13 +42,22 @@ public class MatrixBDClient implements ClientModInitializer {
             for (Mod m : Mod.values()) {
                 if (m.hud && m.on) Hud.draw(m, g, mc, false);
             }
+            if (Mod.LOW_ARMOR.on) lowArmor(g, mc);
+
+            // Watermark: always in the bottom right corner
+            String brand = "Matrix BD Client";
+            int bx = g.guiWidth() - mc.font.width(brand) - 24;
+            int by = g.guiHeight() - 20;
+            g.blit(RenderPipelines.GUI_TEXTURED, LOGO, bx, by, 0.0f, 0.0f, 18, 18, 18, 18);
+            g.text(mc.font, brand, bx + 20, by + 5, Ui.WHITE);
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 
     private void tick(Minecraft client) {
-        if (Settings.titleScreen && client.gui.screen() instanceof TitleScreen) {
+        if (client.level != null) vanillaMenu = false;
+        if (Settings.titleScreen && !vanillaMenu && client.gui.screen() instanceof TitleScreen) {
             client.gui.setScreen(new MatrixTitleScreen());
         }
 
@@ -89,10 +106,44 @@ public class MatrixBDClient implements ClientModInitializer {
             sprinting = false;
         }
 
+        // Keybinds that switch single mods on and off
+        boolean changed = false;
+        for (Mod m : Mod.values()) {
+            boolean down = m.key > 0 && InputConstants.isKeyDown(client.getWindow(), m.key);
+            if (down && !keyWasDown[m.ordinal()] && playing) {
+                m.on = !m.on;
+                changed = true;
+            }
+            keyWasDown[m.ordinal()] = down;
+        }
+        if (changed) Mod.save();
+
+        if (Mod.SNEAK.on && playing) {
+            client.options.keyShift.setDown(true);
+            sneaking = true;
+        } else if (sneaking) {
+            client.options.keyShift.setDown(false);
+            sneaking = false;
+        }
+
+        YouTube.tick();
+        if (client.player != null && client.level != null) Cosmetics.tick(client);
+
         if (client.player != null) {
             Hud.speed = Math.hypot(client.player.getX() - lastX, client.player.getZ() - lastZ) * 20;
             lastX = client.player.getX();
             lastZ = client.player.getZ();
+        }
+    }
+
+    private static void lowArmor(GuiGraphicsExtractor g, Minecraft mc) {
+        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST,
+                EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            ItemStack stack = mc.player.getItemBySlot(slot);
+            if (stack.isDamageableItem() && stack.getDamageValue() * 100 / stack.getMaxDamage() >= 90) {
+                Ui.centered(g, mc.font, "LOW ARMOR!", g.guiWidth() / 2, g.guiHeight() / 2 + 20, 0xFFFF4040);
+                return;
+            }
         }
     }
 }

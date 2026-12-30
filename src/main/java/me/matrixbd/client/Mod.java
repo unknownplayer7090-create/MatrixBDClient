@@ -55,7 +55,11 @@ public enum Mod {
     FALL("Fall Distance", "HUD", false, 260, 158),
     DOT("Center Dot", "HUD", false),
     FAKE_FPS("Fake FPS", "Utility", false),
-    FREELOOK("Freelook (hold key)", "Utility", false);
+    FREELOOK("Freelook (hold key)", "Utility", false),
+    SNEAK("Toggle Sneak", "Utility", false),
+    LOW_ARMOR("Low Armor Alert", "Combat", false),
+    YT_LIKES("Likes", "YouTube", false, 10000, 4),
+    YT_CHAT("Live Chat", "YouTube", false, 10000, 90);
 
     final String label, category;
     final boolean hud, defaultOn;
@@ -65,6 +69,7 @@ public enum Mod {
     float scale = 1f;
     int color = -1; // -1 = theme color
     boolean background = true;
+    int key = 0; // 0 = no keybind
 
     Mod(String label, String category, boolean on, int x, int y) {
         this.label = label;
@@ -116,6 +121,7 @@ public enum Mod {
                 m.scale = Math.max(0.5f, Math.min(2f, Float.parseFloat(p.getProperty(m.name() + ".scale", "1"))));
                 m.color = Math.max(-1, Math.min(4, Integer.parseInt(p.getProperty(m.name() + ".color", "-1"))));
                 m.background = Boolean.parseBoolean(p.getProperty(m.name() + ".background", "true"));
+                m.key = Integer.parseInt(p.getProperty(m.name() + ".key", "0"));
             }
         } catch (Exception e) {
             System.err.println("Matrix BD Client: could not load settings: " + e);
@@ -132,6 +138,7 @@ public enum Mod {
             p.setProperty(m.name() + ".scale", String.valueOf(m.scale));
             p.setProperty(m.name() + ".color", String.valueOf(m.color));
             p.setProperty(m.name() + ".background", String.valueOf(m.background));
+            p.setProperty(m.name() + ".key", String.valueOf(m.key));
         }
         try (Writer w = Files.newBufferedWriter(file())) {
             p.store(w, "Matrix BD Client");

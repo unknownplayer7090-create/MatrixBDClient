@@ -46,6 +46,7 @@ final class Hud {
             case KEYS -> 64;
             case ARMOR -> 40;
             case EFFECTS -> 130;
+            case YT_CHAT -> 170;
             default -> mc.font.width(m.label + "  " + value(m, mc)) + 14;
         };
     }
@@ -56,6 +57,7 @@ final class Hud {
             case KEYS -> 86;
             case ARMOR -> 94;
             case EFFECTS -> 50;
+            case YT_CHAT -> 102;
             default -> 12;
         };
     }
@@ -133,6 +135,15 @@ final class Hud {
                         g.text(mc.font, String.valueOf(percent), x + 21, row + 5, percent < 25 ? 0xFFFF5050 : Ui.WHITE);
                     }
                     row += 19;
+                }
+            }
+            case YT_CHAT -> {
+                Ui.round(g, x, y, w, 102, back(m));
+                g.text(mc.font, "LIVE CHAT", x + 5, y + 3, 0xFFFF4050);
+                List<String> chat = YouTube.chat;
+                if (chat.isEmpty()) g.text(mc.font, mc.font.plainSubstrByWidth(YouTube.status, w - 10), x + 5, y + 15, Ui.GREY);
+                for (int i = 0; i < chat.size(); i++) {
+                    g.text(mc.font, mc.font.plainSubstrByWidth(chat.get(i), w - 10), x + 5, y + 15 + i * 11, Ui.WHITE);
                 }
             }
             case EFFECTS -> {
@@ -240,6 +251,7 @@ final class Hud {
             case ONLINE -> mc.getConnection() == null ? "-" : String.valueOf(mc.getConnection().getOnlinePlayers().size());
             case DATE -> java.time.LocalDate.now().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
             case FALL -> String.format("%.1f", (double) mc.player.fallDistance);
+            case YT_LIKES -> YouTube.likes;
             default -> "";
         };
     }

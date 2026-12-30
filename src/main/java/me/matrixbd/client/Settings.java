@@ -11,6 +11,10 @@ final class Settings {
     static int menuDim = 40;       // percent
     static int hudOpacity = 60;    // percent
     static int color = 0;
+    static int cosmetic = 0;
+    static boolean youtubeUnlocked = false;
+    static String apiKey = "";
+    static String videoId = "";
     static int menuKey = 344;  // Right Shift
     static int zoomKey = 67;   // C
     static int freelookKey = 86; // V
@@ -52,6 +56,10 @@ final class Settings {
         menuDim = number(p, "menuDim", menuDim, 100);
         hudOpacity = number(p, "hudOpacity", hudOpacity, 100);
         color = number(p, "color", color, COLORS.length - 1);
+        cosmetic = number(p, "cosmetic", 0, 7);
+        youtubeUnlocked = Boolean.parseBoolean(p.getProperty("youtubeUnlocked", "false"));
+        apiKey = p.getProperty("apiKey", "");
+        videoId = p.getProperty("videoId", "");
         menuKey = number(p, "menuKey", menuKey, 348);
         zoomKey = number(p, "zoomKey", zoomKey, 348);
         freelookKey = number(p, "freelookKey", freelookKey, 348);
@@ -63,6 +71,10 @@ final class Settings {
         p.setProperty("menuDim", String.valueOf(menuDim));
         p.setProperty("hudOpacity", String.valueOf(hudOpacity));
         p.setProperty("color", String.valueOf(color));
+        p.setProperty("cosmetic", String.valueOf(cosmetic));
+        p.setProperty("youtubeUnlocked", String.valueOf(youtubeUnlocked));
+        p.setProperty("apiKey", apiKey);
+        p.setProperty("videoId", videoId);
         p.setProperty("menuKey", String.valueOf(menuKey));
         p.setProperty("zoomKey", String.valueOf(zoomKey));
         p.setProperty("freelookKey", String.valueOf(freelookKey));
