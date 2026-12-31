@@ -48,6 +48,7 @@ final class Hud {
             case ARMOR -> 40;
             case EFFECTS -> 130;
             case YT_CHAT -> 170;
+            case WAYPOINTS -> 120;
             default -> mc.font.width(m.label + "  " + value(m, mc)) + 14;
         };
     }
@@ -58,6 +59,7 @@ final class Hud {
             case ARMOR -> 94;
             case EFFECTS -> 50;
             case YT_CHAT -> 102;
+            case WAYPOINTS -> 38;
             default -> 12;
         };
     }
@@ -131,6 +133,17 @@ final class Hud {
                 if (chat.isEmpty()) g.text(mc.font, mc.font.plainSubstrByWidth(YouTube.status, w - 10), x + 5, y + 15, Ui.GREY);
                 for (int i = 0; i < chat.size(); i++) {
                     g.text(mc.font, mc.font.plainSubstrByWidth(chat.get(i), w - 10), x + 5, y + 15 + i * 11, Ui.WHITE);
+                }
+            }
+            case WAYPOINTS -> {
+                // the three nearest saved places
+                var points = new ArrayList<>(Waypoints.list(mc));
+                points.sort(java.util.Comparator.comparingInt(p -> p.distance(mc)));
+                Ui.round(g, x, y, w, 38, back(m));
+                if (points.isEmpty()) g.text(mc.font, "No waypoints yet", x + 5, y + 3, Ui.GREY);
+                for (int i = 0; i < Math.min(3, points.size()); i++) {
+                    String line = points.get(i).name() + "  " + points.get(i).distance(mc) + "m";
+                    g.text(mc.font, mc.font.plainSubstrByWidth(line, w - 10), x + 5, y + 3 + i * 11, m.accent());
                 }
             }
             case EFFECTS -> {

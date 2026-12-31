@@ -9,6 +9,28 @@ import net.minecraft.network.chat.Component;
 public class MoveHudScreen extends Screen {
     private Mod dragging, resizing;
     private int offsetX, offsetY;
+    private int guideX = -1, guideY = -1;
+
+    // Moves a position onto a nearby line: screen edge, screen centre or another box
+    private int snap(int pos, int size, int screen, boolean horizontal) {
+        java.util.List<Integer> lines = new java.util.ArrayList<>(java.util.List.of(2, screen / 2, screen - 2));
+        for (Mod m : Mod.values()) {
+            if (!m.hud || !m.on || m == dragging) continue;
+            int start = horizontal ? Hud.screenX(m, minecraft, width) : Hud.screenY(m, height);
+            lines.add(start);
+            lines.add(start + (horizontal ? Hud.scaledWidth(m, minecraft) : Hud.scaledHeight(m)));
+        }
+        for (int line : lines) {
+            for (int edge : new int[]{0, size / 2, size}) {
+                if (Math.abs(pos + edge - line) <= 4) {
+                    if (horizontal) guideX = line;
+                    else guideY = line;
+                    return line - edge;
+                }
+            }
+        }
+        return pos;
+    }
 
     public MoveHudScreen() {
         super(Component.literal("Edit HUD"));
@@ -19,6 +41,8 @@ public class MoveHudScreen extends Screen {
         g.fill(0, 0, width, height, 0x60000000);
         Ui.centered(g, font, "Drag a box to move, drag its corner to resize. Esc when done.", width / 2, height / 2 - 20, Ui.WHITE);
         Ui.button(g, font, width / 2 - 40, height / 2, 80, 18, "Reset", mouseX, mouseY);
+        if (guideX >= 0) g.fill(guideX, 0, guideX + 1, height, Settings.accent());
+        if (guideY >= 0) g.fill(0, guideY, width, guideY + 1, Settings.accent());
         for (Mod m : Mod.values()) {
             if (!m.hud || !m.on) continue;
             Hud.draw(m, g, minecraft, true);
@@ -75,8 +99,13 @@ public class MoveHudScreen extends Screen {
             return true;
         }
         if (dragging == null) return false;
-        dragging.x = Math.max(0, Math.min((int) event.x() - offsetX, width - Hud.scaledWidth(dragging, minecraft)));
-        dragging.y = Math.max(0, Math.min((int) event.y() - offsetY, height - Hud.scaledHeight(dragging)));
+        int w = Hud.scaledWidth(dragging, minecraft);
+        int h = Hud.scaledHeight(dragging);
+        guideX = guideY = -1;
+        int x = snap((int) event.x() - offsetX, w, width, true);
+        int y = snap((int) event.y() - offsetY, h, height, false);
+        dragging.x = Math.max(0, Math.min(x, width - w));
+        dragging.y = Math.max(0, Math.min(y, height - h));
         return true;
     }
 
@@ -97,6 +126,7 @@ public class MoveHudScreen extends Screen {
     public boolean mouseReleased(MouseButtonEvent event) {
         dragging = null;
         resizing = null;
+        guideX = guideY = -1;
         Mod.save();
         return true;
     }

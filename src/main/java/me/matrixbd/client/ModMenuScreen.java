@@ -5,16 +5,13 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import java.util.Arrays;
 import java.util.List;
 
 public class ModMenuScreen extends Screen {
     private static final int W = 400, H = 230, SIDE = 62, PER_PAGE = 15;
-    private static final String[] TABS = {"Presets", "Mods", "Optimize", "YouTube"};
+    private static final String[] TABS = {"Presets", "Mods", "Optimize", "YouTube", "Waypoint"};
     private static final String[] CATEGORIES = {"All", "HUD", "Combat", "Utility", "World", "Items"};
     private static final String[] NAMES = {"Matrix BD title screen", "Rainbow watermark", "Menu dim",
             "HUD background", "Accent color"};
@@ -118,34 +115,9 @@ public class ModMenuScreen extends Screen {
             Ui.round(g, cx, cy, 106, 31, hover ? 0xFF282836 : 0xFF1B1B25);
             g.text(font, font.plainSubstrByWidth(mod.label, 84), cx + 6, cy + 5, Ui.WHITE);
             gear(g, cx + 94, cy + 3, Ui.in(mouseX, mouseY, cx + 92, cy + 1, 13, 13) ? accent : Ui.GREY);
-            g.item(new ItemStack(icon(mod)), cx + 87, cy + 14);
             Ui.toggle(g, cx + 6, cy + 17, mod.on);
             g.text(font, mod.on ? "On" : "Off", cx + 31, cy + 18, mod.on ? accent : Ui.GREY);
         }
-    }
-
-    private static Item icon(Mod mod) {
-        return switch (mod) {
-            case FPS, PING, CPS, MAX_CPS -> Items.REDSTONE;
-            case COORDS, DIRECTION, ANGLE, CHUNK, NETHER -> Items.COMPASS;
-            case CLOCK, DATE, SESSION -> Items.CLOCK;
-            case ARMOR, DEFENSE, LOW_ARMOR -> Items.DIAMOND_CHESTPLATE;
-            case EFFECTS, FULLBRIGHT -> Items.GLOWSTONE_DUST;
-            case HEALTH, GAPPLES -> Items.GOLDEN_APPLE;
-            case FOOD, SATURATION, STEAK -> Items.COOKED_BEEF;
-            case ARROWS -> Items.ARROW;
-            case TOTEMS -> Items.TOTEM_OF_UNDYING;
-            case SPEED, TOP_SPEED, SPRINT, SNEAK -> Items.LEATHER_BOOTS;
-            case BIOME, DIMENSION, SEA, ENTITIES -> Items.GRASS_BLOCK;
-            case ZOOM, FREELOOK -> Items.SPYGLASS;
-            case SHULKER -> Items.SHULKER_BOX;
-            case CRYSTALS -> Items.END_CRYSTAL;
-            case OBSIDIAN -> Items.OBSIDIAN;
-            case PEARLS -> Items.ENDER_PEARL;
-            case ROCKETS, ELYTRA -> Items.ELYTRA;
-            case CROSSHAIR, DOT, TARGET, DISTANCE, TARGET_HP -> Items.BOW;
-            default -> Items.PAPER;
-        };
     }
 
     /** A small settings wheel. */
@@ -196,7 +168,8 @@ public class ModMenuScreen extends Screen {
                 case 0 -> new MoreScreen();
                 case 1 -> new ModMenuScreen(false);
                 case 2 -> new OptimizeScreen();
-                default -> new YouTubeScreen();
+                case 3 -> new YouTubeScreen();
+                default -> new WaypointScreen();
             });
             return true;
         }

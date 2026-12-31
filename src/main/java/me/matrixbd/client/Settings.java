@@ -14,6 +14,7 @@ final class Settings {
     static int cosmetic = 0;
     static int crosshair = 0;
     static boolean customFont = true;
+    static boolean seenGuide = false;
     static final String[] presets = {"", "", ""};
     static boolean youtubeUnlocked = false;
     static String apiKey = "";
@@ -61,6 +62,7 @@ final class Settings {
         color = number(p, "color", color, COLORS.length - 1);
         cosmetic = number(p, "cosmetic", 0, 7);
         crosshair = number(p, "crosshair", 0, 3);
+        seenGuide = Boolean.parseBoolean(p.getProperty("seenGuide", "false"));
         customFont = Boolean.parseBoolean(p.getProperty("customFont", "true"));
         for (int i = 0; i < 3; i++) presets[i] = p.getProperty("preset" + i, "");
         youtubeUnlocked = Boolean.parseBoolean(p.getProperty("youtubeUnlocked", "false"));
@@ -79,6 +81,7 @@ final class Settings {
         p.setProperty("color", String.valueOf(color));
         p.setProperty("cosmetic", String.valueOf(cosmetic));
         p.setProperty("crosshair", String.valueOf(crosshair));
+        p.setProperty("seenGuide", String.valueOf(seenGuide));
         p.setProperty("customFont", String.valueOf(customFont));
         for (int i = 0; i < 3; i++) p.setProperty("preset" + i, presets[i]);
         p.setProperty("youtubeUnlocked", String.valueOf(youtubeUnlocked));

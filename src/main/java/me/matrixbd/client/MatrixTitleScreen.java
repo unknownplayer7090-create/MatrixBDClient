@@ -87,7 +87,7 @@ public class MatrixTitleScreen extends Screen {
         Ui.button(g, font, 8, height / 2 + 13, 84, 22, "MC Menu", mouseX, mouseY);
         Ui.button(g, font, width / 2 - 35, height - 26, 70, 18, "Options", mouseX, mouseY);
         Ui.button(g, font, width / 2 + 39, height - 26, 70, 18, "Discord", mouseX, mouseY);
-        g.text(font, "v1.6.0 by RealMatrixBD", 6, height - 12, 0x90FFFFFF);
+        g.text(font, "v1.7.0 by RealMatrixBD", 6, height - 12, 0x90FFFFFF);
     }
 
     @Override

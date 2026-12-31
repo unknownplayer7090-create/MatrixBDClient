@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0
+- HUD snapping, first-time guide, waypoints
+- Removed item icons from mod cards
+
 ## 1.6.0
 - No Fog, chat settings, mod icons, custom font, menu blur, small screen support
 

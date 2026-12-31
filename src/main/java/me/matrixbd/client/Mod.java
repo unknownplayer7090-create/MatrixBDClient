@@ -56,6 +56,7 @@ public enum Mod {
     CROSSHAIR("Crosshair", "HUD", false),
     NO_SCOREBOARD("Hide Scoreboard", "HUD", false),
     NO_FOG("No Fog", "World", false),
+    WAYPOINTS("Waypoints", "World", false, 4, 215),
     FREELOOK("Freelook (hold key)", "Utility", false),
     SNEAK("Toggle Sneak", "Utility", false),
     LOW_ARMOR("Low Armor Alert", "Combat", false),

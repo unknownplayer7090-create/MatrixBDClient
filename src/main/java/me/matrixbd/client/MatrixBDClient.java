@@ -29,6 +29,7 @@ public class MatrixBDClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Mod.load();
+        Waypoints.load();
         ShulkerPreview.register();
 
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
@@ -45,6 +46,15 @@ public class MatrixBDClient implements ClientModInitializer {
                 if (m.hud && m.on) Hud.draw(m, g, mc, false);
             }
             if (Mod.LOW_ARMOR.on) lowArmor(g, mc);
+
+            // First-time guide, shown until the menu has been opened once
+            if (!Settings.seenGuide && Settings.menuKey > 0) {
+                String key = InputConstants.Type.KEYSYM.getOrCreate(Settings.menuKey).getDisplayName().getString();
+                String help = "Welcome! Press " + key + " to open the MatrixBD menu";
+                int hw = mc.font.width(help);
+                Ui.round(g, g.guiWidth() / 2 - hw / 2 - 8, 30, hw + 16, 18, 0xE0121219);
+                g.text(mc.font, help, g.guiWidth() / 2 - hw / 2, 35, Settings.accent());
+            }
 
             // Watermark: always in the bottom right corner, "MatrixBD" in bold
             Component brand = Component.literal("MatrixBD").withStyle(ChatFormatting.BOLD);
@@ -83,7 +93,13 @@ public class MatrixBDClient implements ClientModInitializer {
 
         // Right Shift opens the menu
         boolean shift = InputConstants.isKeyDown(client.getWindow(), Settings.menuKey);
-        if (shift && !shiftWasDown && playing) client.gui.setScreen(new LauncherScreen());
+        if (shift && !shiftWasDown && playing) {
+            client.gui.setScreen(new LauncherScreen());
+            if (!Settings.seenGuide) {
+                Settings.seenGuide = true;
+                Mod.save();
+            }
+        }
         shiftWasDown = shift;
 
         // Zoom while C is held, then put the old FOV back
