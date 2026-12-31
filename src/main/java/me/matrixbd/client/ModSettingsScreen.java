@@ -50,6 +50,11 @@ public class ModSettingsScreen extends Screen {
             rows.add("Size: " + Math.round(mod.scale * 100) + "%");
             rows.add("Reset this mod");
         }
+        if (mod == Mod.CROSSHAIR) {
+            rows.add("Style: " + Crosshair.STYLES[Settings.crosshair]);
+            rows.add("Color: " + (mod.color < 0 ? "Theme" : Settings.COLOR_NAMES[mod.color]));
+            rows.add("Size: " + Math.round(mod.scale * 100) + "%");
+        }
         rows.add("Back");
         return rows;
     }
@@ -83,6 +88,7 @@ public class ModSettingsScreen extends Screen {
             else if (row.startsWith("Color")) mod.color = mod.color >= Settings.COLOR_NAMES.length - 1 ? -1 : mod.color + 1;
             else if (row.startsWith("Background")) mod.background = !mod.background;
             else if (row.startsWith("Size")) mod.scale = mod.scale >= 1.95f ? 0.5f : mod.scale + 0.1f;
+            else if (row.startsWith("Style")) Settings.crosshair = (Settings.crosshair + 1) % Crosshair.STYLES.length;
             else mod.reset();
             Mod.save();
             return true;

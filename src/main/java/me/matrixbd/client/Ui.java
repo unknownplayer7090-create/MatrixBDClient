@@ -2,6 +2,10 @@ package me.matrixbd.client;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 
 final class Ui {
     static final int WHITE = 0xFFFFFFFF;
@@ -20,8 +24,16 @@ final class Ui {
         g.fill(x + 2, y + h - 1, x + w - 2, y + h, color);
     }
 
+    private static final Style CUSTOM = Style.EMPTY.withFont(
+            new FontDescription.Resource(Identifier.fromNamespaceAndPath("matrixbdclient", "ui")));
+
+    static Component label(String text) {
+        return Settings.customFont ? Component.literal(text).withStyle(CUSTOM) : Component.literal(text);
+    }
+
     static void centered(GuiGraphicsExtractor g, Font font, String text, int cx, int y, int color) {
-        g.text(font, text, cx - font.width(text) / 2, y, color);
+        Component label = label(text);
+        g.text(font, label, cx - font.width(label) / 2, y, color);
     }
 
     static void button(GuiGraphicsExtractor g, Font font, int x, int y, int w, int h, String label, double mx, double my) {

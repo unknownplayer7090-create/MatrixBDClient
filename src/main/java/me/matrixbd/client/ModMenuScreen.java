@@ -5,6 +5,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.Arrays;
 import java.util.List;
@@ -24,6 +27,18 @@ public class ModMenuScreen extends Screen {
     public ModMenuScreen(boolean settings) {
         super(Component.literal("Matrix BD Client"));
         settingsPage = settings;
+    }
+
+    private float fit() {
+        return Math.min(1f, Math.min(width / 408f, height / 238f));
+    }
+
+    private double localX(double x) {
+        return (x - width / 2.0) / fit() + width / 2.0;
+    }
+
+    private double localY(double y) {
+        return (y - height / 2.0) / fit() + height / 2.0;
     }
 
     private int left() {
@@ -61,6 +76,12 @@ public class ModMenuScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         int x = left(), y = top(), accent = Settings.accent();
         g.fill(0, 0, width, height, (Settings.menuDim * 255 / 100) << 24);
+        mouseX = (int) localX(mouseX);
+        mouseY = (int) localY(mouseY);
+        g.pose().pushMatrix();
+        g.pose().translate(width / 2f, height / 2f);
+        g.pose().scale(fit(), fit());
+        g.pose().translate(-width / 2f, -height / 2f);
         Ui.round(g, x, y, SIDE - 4, H, 0xF00C0C12);
         Ui.round(g, x + SIDE, y, W - SIDE, H, 0xEC121219);
         g.text(font, "MBD", x + 20, y + 10, accent);
@@ -72,6 +93,7 @@ public class ModMenuScreen extends Screen {
         g.text(font, settingsPage ? "Settings" : "Mods", x + SIDE + 10, y + 11, Ui.WHITE);
         if (settingsPage) drawSettings(g, mouseX, mouseY);
         else drawMods(g, mouseX, mouseY, accent);
+        g.pose().popMatrix();
     }
 
     private void drawMods(GuiGraphicsExtractor g, int mouseX, int mouseY, int accent) {
@@ -96,9 +118,34 @@ public class ModMenuScreen extends Screen {
             Ui.round(g, cx, cy, 106, 31, hover ? 0xFF282836 : 0xFF1B1B25);
             g.text(font, font.plainSubstrByWidth(mod.label, 84), cx + 6, cy + 5, Ui.WHITE);
             gear(g, cx + 94, cy + 3, Ui.in(mouseX, mouseY, cx + 92, cy + 1, 13, 13) ? accent : Ui.GREY);
+            g.item(new ItemStack(icon(mod)), cx + 87, cy + 14);
             Ui.toggle(g, cx + 6, cy + 17, mod.on);
             g.text(font, mod.on ? "On" : "Off", cx + 31, cy + 18, mod.on ? accent : Ui.GREY);
         }
+    }
+
+    private static Item icon(Mod mod) {
+        return switch (mod) {
+            case FPS, PING, CPS, MAX_CPS -> Items.REDSTONE;
+            case COORDS, DIRECTION, ANGLE, CHUNK, NETHER -> Items.COMPASS;
+            case CLOCK, DATE, SESSION -> Items.CLOCK;
+            case ARMOR, DEFENSE, LOW_ARMOR -> Items.DIAMOND_CHESTPLATE;
+            case EFFECTS, FULLBRIGHT -> Items.GLOWSTONE_DUST;
+            case HEALTH, GAPPLES -> Items.GOLDEN_APPLE;
+            case FOOD, SATURATION, STEAK -> Items.COOKED_BEEF;
+            case ARROWS -> Items.ARROW;
+            case TOTEMS -> Items.TOTEM_OF_UNDYING;
+            case SPEED, TOP_SPEED, SPRINT, SNEAK -> Items.LEATHER_BOOTS;
+            case BIOME, DIMENSION, SEA, ENTITIES -> Items.GRASS_BLOCK;
+            case ZOOM, FREELOOK -> Items.SPYGLASS;
+            case SHULKER -> Items.SHULKER_BOX;
+            case CRYSTALS -> Items.END_CRYSTAL;
+            case OBSIDIAN -> Items.OBSIDIAN;
+            case PEARLS -> Items.ENDER_PEARL;
+            case ROCKETS, ELYTRA -> Items.ELYTRA;
+            case CROSSHAIR, DOT, TARGET, DISTANCE, TARGET_HP -> Items.BOW;
+            default -> Items.PAPER;
+        };
     }
 
     /** A small settings wheel. */
@@ -111,6 +158,7 @@ public class ModMenuScreen extends Screen {
 
     private void drawSettings(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int x = left() + SIDE + 10, right = left() + W - 10;
+        Ui.button(g, font, right - 132, top() + 8, 40, 16, "More", mouseX, mouseY);
         Ui.button(g, font, right - 86, top() + 8, 40, 16, "Keys", mouseX, mouseY);
         Ui.button(g, font, right - 40, top() + 8, 40, 16, "Reset", mouseX, mouseY);
         for (int i = 0; i < NAMES.length; i++) {
@@ -140,7 +188,7 @@ public class ModMenuScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mx = event.x(), my = event.y();
+        double mx = localX(event.x()), my = localY(event.y());
         int x = left(), y = top(), right = x + W - 10;
         for (int i = 0; i < TABS.length; i++) {
             if (!Ui.in(mx, my, x + 3, y + 30 + i * 24, SIDE - 10, 20)) continue;
@@ -157,7 +205,9 @@ public class ModMenuScreen extends Screen {
             return true;
         }
         if (settingsPage) {
-            if (Ui.in(mx, my, right - 86, y + 8, 40, 16)) {
+            if (Ui.in(mx, my, right - 132, y + 8, 40, 16)) {
+                minecraft.gui.setScreen(new ExtrasScreen());
+            } else if (Ui.in(mx, my, right - 86, y + 8, 40, 16)) {
                 minecraft.gui.setScreen(new KeybindScreen());
             } else if (Ui.in(mx, my, right - 40, y + 8, 40, 16)) {
                 Settings.reset();
@@ -208,7 +258,7 @@ public class ModMenuScreen extends Screen {
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
         if (dragging < 0) return super.mouseDragged(event, dragX, dragY);
-        slide(event.x());
+        slide(localX(event.x()));
         return true;
     }
 

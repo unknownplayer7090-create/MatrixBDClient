@@ -199,9 +199,7 @@ final class Hud {
 
     private static String value(Mod m, Minecraft mc) {
         return switch (m) {
-            // Fake FPS only changes the number shown, not the real speed
-            case FPS -> String.valueOf(Mod.FAKE_FPS.on
-                    ? mc.getFps() * 3 + 400 + System.currentTimeMillis() / 500 % 17 : mc.getFps());
+            case FPS -> String.valueOf(mc.getFps());
             case PING -> {
                 PlayerInfo info = mc.getConnection() == null ? null
                         : mc.getConnection().getPlayerInfo(mc.player.getUUID());

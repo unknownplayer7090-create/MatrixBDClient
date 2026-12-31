@@ -58,6 +58,18 @@ public class MatrixBDClient implements ClientModInitializer {
             g.text(mc.font, " Client", bx + 25 + bw, by + 7, Ui.WHITE);
         });
 
+        HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, original -> (g, delta) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (Mod.CROSSHAIR.on && mc.options.getCameraType().isFirstPerson()) {
+                Crosshair.draw(g);
+            } else {
+                original.extractRenderState(g, delta);
+            }
+        });
+        HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, original -> (g, delta) -> {
+            if (!Mod.NO_SCOREBOARD.on) original.extractRenderState(g, delta);
+        });
+
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 
