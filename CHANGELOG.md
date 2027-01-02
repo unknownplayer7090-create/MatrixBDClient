@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.13.0
+- Cosmetics show even with minimal particles, and have a live preview
+
+## 1.12.0
+- Tools menu, server presets, Auto GG, stopwatch and timer, popups, death counter, more cosmetics, hide boss bar
+
+## 1.11.0
+- Combo counter, hunger and tool warnings, waypoint arrows, chat time, update check
+
 ## 1.10.0
 - Animations in all menus
 

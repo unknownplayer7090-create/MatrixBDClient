@@ -7,7 +7,7 @@ import net.minecraft.core.particles.ParticleTypes;
 /** Particle cosmetics. Only you can see them, in third person. */
 final class Cosmetics {
     static final String[] NAMES = {"None", "Angel Halo", "Flame Trail", "Heart Aura", "Soul Wings",
-            "Enchant Aura", "Snow Fall", "Music Notes"};
+            "Enchant Aura", "Snow Fall", "Music Notes", "Cherry Petals", "Portal Aura", "Electric"};
     private static int age;
 
     static void tick(Minecraft mc) {
@@ -38,11 +38,14 @@ final class Cosmetics {
             }
             case 5 -> add(mc, ParticleTypes.ENCHANT, x + Math.cos(turn), y + 1.8, z + Math.sin(turn));
             case 6 -> add(mc, ParticleTypes.SNOWFLAKE, x + Math.cos(turn) * 0.6, y + 2.4, z + Math.sin(turn) * 0.6);
+            case 8 -> add(mc, ParticleTypes.CHERRY_LEAVES, x + Math.cos(turn) * 0.7, y + 2.3, z + Math.sin(turn) * 0.7);
+            case 9 -> add(mc, ParticleTypes.PORTAL, x, y + 0.8, z);
+            case 10 -> add(mc, ParticleTypes.ELECTRIC_SPARK, x + Math.cos(turn) * 0.5, y + 1.0, z + Math.sin(turn) * 0.5);
             default -> add(mc, ParticleTypes.NOTE, x + Math.cos(turn) * 0.6, y + 2.0, z + Math.sin(turn) * 0.6);
         }
     }
 
     private static void add(Minecraft mc, ParticleOptions type, double x, double y, double z) {
-        mc.level.addParticle(type, x, y, z, 0, 0, 0);
+        mc.particleEngine.createParticle(type, x, y, z, 0, 0, 0);
     }
 }

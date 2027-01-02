@@ -17,6 +17,7 @@ final class Settings {
     static boolean seenGuide = false;
     static boolean textShadow = true;
     static final String[] presets = {"", "", ""};
+    static final java.util.Properties serverPresets = new java.util.Properties();
     static boolean youtubeUnlocked = false;
     static String apiKey = "";
     static String videoId = "";
@@ -61,12 +62,15 @@ final class Settings {
         menuDim = number(p, "menuDim", menuDim, 100);
         hudOpacity = number(p, "hudOpacity", hudOpacity, 100);
         color = number(p, "color", color, COLORS.length - 1);
-        cosmetic = number(p, "cosmetic", 0, 7);
+        cosmetic = number(p, "cosmetic", 0, 10);
         crosshair = number(p, "crosshair", 0, 3);
         seenGuide = Boolean.parseBoolean(p.getProperty("seenGuide", "false"));
         textShadow = Boolean.parseBoolean(p.getProperty("textShadow", "true"));
         customFont = Boolean.parseBoolean(p.getProperty("customFont", "true"));
         for (int i = 0; i < 3; i++) presets[i] = p.getProperty("preset" + i, "");
+        for (String key : p.stringPropertyNames()) {
+            if (key.startsWith("server.")) serverPresets.setProperty(key.substring(7), p.getProperty(key));
+        }
         youtubeUnlocked = Boolean.parseBoolean(p.getProperty("youtubeUnlocked", "false"));
         apiKey = p.getProperty("apiKey", "");
         videoId = p.getProperty("videoId", "");
@@ -87,6 +91,7 @@ final class Settings {
         p.setProperty("textShadow", String.valueOf(textShadow));
         p.setProperty("customFont", String.valueOf(customFont));
         for (int i = 0; i < 3; i++) p.setProperty("preset" + i, presets[i]);
+        for (String ip : serverPresets.stringPropertyNames()) p.setProperty("server." + ip, serverPresets.getProperty(ip));
         p.setProperty("youtubeUnlocked", String.valueOf(youtubeUnlocked));
         p.setProperty("apiKey", apiKey);
         p.setProperty("videoId", videoId);

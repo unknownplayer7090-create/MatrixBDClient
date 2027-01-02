@@ -48,7 +48,7 @@ final class Hud {
             case ARMOR -> 40;
             case EFFECTS -> 130;
             case YT_CHAT -> 170;
-            case WAYPOINTS -> 120;
+            case WAYPOINTS -> 130;
             default -> mc.font.width(m.label + "  " + value(m, mc)) + 14;
         };
     }
@@ -87,6 +87,14 @@ final class Hud {
         g.pose().scale(m.scale, m.scale);
         drawBox(m, g, mc, editing);
         g.pose().popMatrix();
+    }
+
+    // Which way to walk, compared with where you look
+    private static String arrow(Minecraft mc, Waypoints.Point p) {
+        double to = Math.toDegrees(Math.atan2(p.z() + 0.5 - mc.player.getZ(), p.x() + 0.5 - mc.player.getX())) - 90;
+        int step = (int) Math.round(net.minecraft.util.Mth.wrapDegrees(to - mc.player.getYRot()) / 45.0);
+        String arrows = "\u2191\u2197\u2192\u2198\u2193\u2199\u2190\u2196";
+        return String.valueOf(arrows.charAt(Math.floorMod(step, 8)));
     }
 
     private static void text(GuiGraphicsExtractor g, Minecraft mc, String text, int x, int y, int color) {
@@ -147,7 +155,7 @@ final class Hud {
                 Ui.round(g, x, y, w, 38, back(m));
                 if (points.isEmpty()) text(g, mc, "No waypoints yet", x + 5, y + 3, Ui.GREY);
                 for (int i = 0; i < Math.min(3, points.size()); i++) {
-                    String line = points.get(i).name() + "  " + points.get(i).distance(mc) + "m";
+                    String line = arrow(mc, points.get(i)) + " " + points.get(i).name() + "  " + points.get(i).distance(mc) + "m";
                     text(g, mc, mc.font.plainSubstrByWidth(line, w - 10), x + 5, y + 3 + i * 11, Settings.colorAt(points.get(i).color()));
                 }
             }
@@ -285,6 +293,10 @@ final class Hud {
             case SLOT -> String.valueOf(mc.player.getInventory().getSelectedSlot() + 1);
             case JAVA -> String.valueOf(Runtime.version().feature());
             case RESOLUTION -> mc.getWindow().getScreenWidth() + "x" + mc.getWindow().getScreenHeight();
+            case COMBO -> String.valueOf(Combat.combo);
+            case STOPWATCH -> Tools.stopwatch();
+            case TIMER -> Tools.timer();
+            case DEATHS -> String.valueOf(Tools.deaths);
             default -> "";
         };
     }

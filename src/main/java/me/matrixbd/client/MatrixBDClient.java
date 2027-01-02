@@ -3,6 +3,9 @@ package me.matrixbd.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.ChatFormatting;
@@ -22,6 +25,7 @@ public class MatrixBDClient implements ClientModInitializer {
     static boolean vanillaMenu;
     private final boolean[] keyWasDown = new boolean[Mod.values().length];
     private boolean sneaking, wasDead;
+    private String server = "";
     private boolean shiftWasDown, sprinting, brightened;
     private Integer normalFov;
     private double lastX, lastZ;
@@ -30,6 +34,21 @@ public class MatrixBDClient implements ClientModInitializer {
     public void onInitializeClient() {
         Mod.load();
         Waypoints.load();
+        Combat.register();
+        UpdateCheck.start();
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+            if (!overlay) Tools.message(message.getString());
+        });
+        ClientReceiveMessageEvents.CHAT.register((message, signed, sender, params, time) ->
+                Tools.message(message.getString()));
+        HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, original -> (g, delta) -> {
+            if (!Mod.NO_BOSSBAR.on) original.extractRenderState(g, delta);
+        });
+        ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
+            if (!Mod.CHAT_TIME.on || overlay) return message;
+            String time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
+            return Component.literal("[" + time + "] ").withStyle(ChatFormatting.GRAY).append(message);
+        });
         ShulkerPreview.register();
 
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
@@ -46,6 +65,15 @@ public class MatrixBDClient implements ClientModInitializer {
                 if (m.hud && m.on) Hud.draw(m, g, mc, false);
             }
             if (Mod.LOW_ARMOR.on) lowArmor(g, mc);
+            Tools.drawPopup(g, mc);
+            if (Mod.LOW_FOOD.on && mc.player.getFoodData().getFoodLevel() <= 6) {
+                Ui.centered(g, mc.font, "HUNGRY! Eat something", g.guiWidth() / 2, g.guiHeight() / 2 + 32, 0xFFFFA030);
+            }
+            ItemStack held = mc.player.getMainHandItem();
+            if (Mod.LOW_TOOL.on && held.isDamageableItem()
+                    && held.getDamageValue() * 100 / held.getMaxDamage() >= 90) {
+                Ui.centered(g, mc.font, "TOOL ALMOST BROKEN!", g.guiWidth() / 2, g.guiHeight() / 2 + 44, 0xFFFF4040);
+            }
 
             // First-time guide, shown until the menu has been opened once
             if (!Settings.seenGuide && Settings.menuKey > 0) {
@@ -161,9 +189,25 @@ public class MatrixBDClient implements ClientModInitializer {
         }
 
         boolean dead = client.player != null && client.level != null && client.player.isDeadOrDying();
-        if (dead && !wasDead && Mod.DEATH_POINT.on) Waypoints.addDeath(client);
+        if (dead && !wasDead) {
+            Tools.deaths++;
+            if (Mod.DEATH_POINT.on) Waypoints.addDeath(client);
+        }
         wasDead = dead;
 
+        Combat.tick(client);
+        Tools.tick();
+
+        // A preset linked to a server loads when you join it
+        String ip = client.level != null && client.getCurrentServer() != null ? client.getCurrentServer().ip : "";
+        if (!ip.equals(server)) {
+            server = ip;
+            String index = Settings.serverPresets.getProperty(ip);
+            if (index != null) {
+                int i = Integer.parseInt(index);
+                if (i >= 0 && i < 3 && !Settings.presets[i].isEmpty()) MoreScreen.loadPreset(i);
+            }
+        }
         YouTube.tick();
         if (client.player != null && client.level != null) Cosmetics.tick(client);
 

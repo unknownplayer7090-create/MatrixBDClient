@@ -87,7 +87,10 @@ public class MatrixTitleScreen extends Screen {
         Ui.button(g, font, 8, height / 2 + 13, 84, 22, "MC Menu", mouseX, mouseY);
         Ui.button(g, font, width / 2 - 35, height - 26, 70, 18, "Options", mouseX, mouseY);
         Ui.button(g, font, width / 2 + 39, height - 26, 70, 18, "Discord", mouseX, mouseY);
-        g.text(font, "v1.10.0 by RealMatrixBD", 6, height - 12, 0x90FFFFFF);
+        if (!UpdateCheck.newer.isEmpty()) {
+            Ui.centered(g, font, "Update " + UpdateCheck.newer + " is available on Discord", width / 2, height - 40, 0xFFFFD040);
+        }
+        g.text(font, "v1.13.0 by RealMatrixBD", 6, height - 12, 0x90FFFFFF);
     }
 
     @Override
