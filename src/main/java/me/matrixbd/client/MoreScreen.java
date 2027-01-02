@@ -46,7 +46,7 @@ public class MoreScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         Fx.begin(g, width, height, opened);
         int x = width / 2;
-        Ui.round(g, x - 160, height / 2 - 100, 320, 214, 0xF0121219);
+        Ui.round(g, x - 160, height / 2 - 100, 320, 214, Settings.panel());
         Ui.centered(g, font, message, x, height / 2 - 88, Settings.accent());
         Ui.centered(g, font, "Ready presets", x - 80, height / 2 - 66, Ui.GREY);
         Ui.centered(g, font, "My presets", x + 80, height / 2 - 66, Ui.GREY);

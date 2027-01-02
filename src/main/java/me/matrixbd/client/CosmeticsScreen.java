@@ -2,12 +2,14 @@ package me.matrixbd.client;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public class CosmeticsScreen extends Screen {
     private final long opened = System.currentTimeMillis();
     private final Screen parent;
+    private int scroll; // rows scrolled
 
     public CosmeticsScreen(Screen parent) {
         super(Component.literal("Cosmetics"));
@@ -19,20 +21,32 @@ public class CosmeticsScreen extends Screen {
     }
 
     private int by(int i) {
-        return height / 2 - 66 + (i / 2) * 22;
+        return height / 2 - 66 + (i / 2 - scroll) * 22;
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         Fx.begin(g, width, height, opened);
-        Ui.round(g, width / 2 - 200, height / 2 - 96, 400, 200, 0xF0121219);
+        Ui.round(g, width / 2 - 200, height / 2 - 96, 400, 200, Settings.panel());
         Ui.centered(g, font, "Cosmetics (see them in game with F5)", width / 2, height / 2 - 84, Settings.accent());
-        for (int i = 0; i < Cosmetics.NAMES.length; i++) {
+        for (int i = scroll * 2; i < Math.min(Cosmetics.NAMES.length, scroll * 2 + 12); i++) {
             String name = (i == Settings.cosmetic ? "> " : "") + Cosmetics.NAMES[i];
             Ui.button(g, font, bx(i), by(i), 114, 20, name, mouseX, mouseY);
         }
-        preview(g, width / 2 + 125, height / 2 - 4);
+        g.text(font, "Scroll for more", width / 2 - 190, height / 2 + 68, Ui.GREY);
+        int px = width / 2 + 125, py = height / 2 - 4;
+        if (minecraft.player == null) {
+            preview(g, px, py);
+        } else {
+            // in a world: your own character and skin in 3D, turning towards the mouse
+            Ui.round(g, px - 66, py - 62, 132, 130, 0xFF191B30);
+            InventoryScreen.extractEntityInInventoryFollowsMouse(g, px - 60, py - 58, px + 60, py + 54,
+                    48, 0.0625f, mouseX, mouseY, minecraft.player);
+            Ui.centered(g, font, Cosmetics.NAMES[Settings.cosmetic], px, py + 55, Ui.WHITE);
+        }
         Ui.button(g, font, width / 2 - 40, height / 2 + 78, 80, 20, "Back", mouseX, mouseY);
+        Ui.button(g, font, width / 2 - 140, height / 2 + 78, 90, 20, "Speed: x" + Settings.cosmeticSpeed, mouseX, mouseY);
+        Ui.button(g, font, width / 2 + 50, height / 2 + 78, 90, 20, "Size: " + Settings.cosmeticSize + "%", mouseX, mouseY);
         Fx.end(g);
     }
 
@@ -78,8 +92,8 @@ public class CosmeticsScreen extends Screen {
                         g.fill(around + 3, y + depth * 2 - 3, around + 4, y + depth * 2 + 4, 0xFF90F0FF);
                     }
                 }
-                default -> {
-                }
+                default -> dot(g, around, y + depth + 20 - rise / 2, 3,
+                        0xFF000000 | java.awt.Color.HSBtoRGB(Settings.cosmetic / 11f, 0.7f, 1f));
             }
         }
         Ui.centered(g, font, Cosmetics.NAMES[Settings.cosmetic], x, y + 55, Ui.WHITE);
@@ -97,13 +111,30 @@ public class CosmeticsScreen extends Screen {
     }
 
     @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        int max = Math.max(0, (Cosmetics.NAMES.length + 1) / 2 - 6);
+        scroll = Math.max(0, Math.min(max, scroll - (int) Math.signum(scrollY)));
+        return true;
+    }
+
+    @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        for (int i = 0; i < Cosmetics.NAMES.length; i++) {
+        for (int i = scroll * 2; i < Math.min(Cosmetics.NAMES.length, scroll * 2 + 12); i++) {
             if (Ui.in(event.x(), event.y(), bx(i), by(i), 114, 20)) {
                 Settings.cosmetic = i;
                 Mod.save();
                 return true;
             }
+        }
+        if (Ui.in(event.x(), event.y(), width / 2 - 140, height / 2 + 78, 90, 20)) {
+            Settings.cosmeticSpeed = Settings.cosmeticSpeed % 3 + 1;
+            Mod.save();
+            return true;
+        }
+        if (Ui.in(event.x(), event.y(), width / 2 + 50, height / 2 + 78, 90, 20)) {
+            Settings.cosmeticSize = Settings.cosmeticSize >= 150 ? 50 : Settings.cosmeticSize + 25;
+            Mod.save();
+            return true;
         }
         if (Ui.in(event.x(), event.y(), width / 2 - 40, height / 2 + 78, 80, 20)) {
             minecraft.gui.setScreen(parent);

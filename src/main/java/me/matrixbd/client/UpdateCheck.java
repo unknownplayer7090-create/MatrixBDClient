@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 
 /** Looks at the version in the public GitHub project once per game start. Nothing is downloaded. */
 final class UpdateCheck {
-    static final String CURRENT = "1.13.0";
+    static final String CURRENT = "1.15.0";
     static volatile String newer = "";
 
     static void start() {

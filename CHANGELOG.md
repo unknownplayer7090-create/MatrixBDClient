@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.15.0
+- Mined block counters, logo in the Tab list, themes, cosmetic speed and size, macros, break reminder
+
+## 1.14.0
+- 10 new cosmetic effects, 3D skin preview in game, YouTube viewers, subscribers, like goal and live time
+
 ## 1.13.0
 - Cosmetics show even with minimal particles, and have a live preview
 

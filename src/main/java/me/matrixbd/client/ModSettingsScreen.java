@@ -69,7 +69,7 @@ public class ModSettingsScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         Fx.begin(g, width, height, opened);
         List<String> rows = rows();
-        Ui.round(g, width / 2 - 100, height / 2 - 100, 200, 38 + rows.size() * 24, 0xF0121219);
+        Ui.round(g, width / 2 - 100, height / 2 - 100, 200, 38 + rows.size() * 24, Settings.panel());
         Ui.centered(g, font, mod.label, width / 2, height / 2 - 88, mod.accent());
         for (int i = 0; i < rows.size(); i++) {
             Ui.button(g, font, width / 2 - 90, rowY(i), 180, 20, rows.get(i), mouseX, mouseY);

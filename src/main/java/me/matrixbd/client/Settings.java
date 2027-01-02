@@ -21,6 +21,25 @@ final class Settings {
     static boolean youtubeUnlocked = false;
     static String apiKey = "";
     static String videoId = "";
+    static int likeGoal = 100;
+    static final String[] THEMES = {"Dark", "Midnight", "Purple", "Forest", "Crimson"};
+    private static final int[] PANELS = {0xF0121219, 0xF00C1430, 0xF01C0E30, 0xF00C2018, 0xF02A0C12};
+    static int theme = 0, cosmeticSpeed = 1, cosmeticSize = 100;
+    static long blocksMined, stoneMined, woodMined;
+    static final int[] macroKeys = {0, 0};
+    static final String[] macroCommands = {"", ""};
+
+    static int panel() {
+        return PANELS[theme];
+    }
+
+    private static long total(Properties p, String key) {
+        try {
+            return Long.parseLong(p.getProperty(key, "0"));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
     static int menuKey = 344;  // Right Shift
     static int zoomKey = 67;   // C
     static int freelookKey = 86; // V
@@ -62,7 +81,7 @@ final class Settings {
         menuDim = number(p, "menuDim", menuDim, 100);
         hudOpacity = number(p, "hudOpacity", hudOpacity, 100);
         color = number(p, "color", color, COLORS.length - 1);
-        cosmetic = number(p, "cosmetic", 0, 10);
+        cosmetic = number(p, "cosmetic", 0, 20);
         crosshair = number(p, "crosshair", 0, 3);
         seenGuide = Boolean.parseBoolean(p.getProperty("seenGuide", "false"));
         textShadow = Boolean.parseBoolean(p.getProperty("textShadow", "true"));
@@ -74,6 +93,17 @@ final class Settings {
         youtubeUnlocked = Boolean.parseBoolean(p.getProperty("youtubeUnlocked", "false"));
         apiKey = p.getProperty("apiKey", "");
         videoId = p.getProperty("videoId", "");
+        likeGoal = number(p, "likeGoal", 100, 100000);
+        theme = number(p, "theme", 0, PANELS.length - 1);
+        cosmeticSpeed = Math.max(1, number(p, "cosmeticSpeed", 1, 3));
+        cosmeticSize = Math.max(50, number(p, "cosmeticSize", 100, 150));
+        blocksMined = total(p, "blocksMined");
+        stoneMined = total(p, "stoneMined");
+        woodMined = total(p, "woodMined");
+        for (int i = 0; i < 2; i++) {
+            macroKeys[i] = number(p, "macroKey" + i, 0, 348);
+            macroCommands[i] = p.getProperty("macro" + i, "");
+        }
         menuKey = number(p, "menuKey", menuKey, 348);
         zoomKey = number(p, "zoomKey", zoomKey, 348);
         freelookKey = number(p, "freelookKey", freelookKey, 348);
@@ -95,6 +125,17 @@ final class Settings {
         p.setProperty("youtubeUnlocked", String.valueOf(youtubeUnlocked));
         p.setProperty("apiKey", apiKey);
         p.setProperty("videoId", videoId);
+        p.setProperty("likeGoal", String.valueOf(likeGoal));
+        p.setProperty("theme", String.valueOf(theme));
+        p.setProperty("cosmeticSpeed", String.valueOf(cosmeticSpeed));
+        p.setProperty("cosmeticSize", String.valueOf(cosmeticSize));
+        p.setProperty("blocksMined", String.valueOf(blocksMined));
+        p.setProperty("stoneMined", String.valueOf(stoneMined));
+        p.setProperty("woodMined", String.valueOf(woodMined));
+        for (int i = 0; i < 2; i++) {
+            p.setProperty("macroKey" + i, String.valueOf(macroKeys[i]));
+            p.setProperty("macro" + i, macroCommands[i]);
+        }
         p.setProperty("menuKey", String.valueOf(menuKey));
         p.setProperty("zoomKey", String.valueOf(zoomKey));
         p.setProperty("freelookKey", String.valueOf(freelookKey));

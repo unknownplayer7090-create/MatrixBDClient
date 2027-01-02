@@ -90,7 +90,7 @@ public class MatrixTitleScreen extends Screen {
         if (!UpdateCheck.newer.isEmpty()) {
             Ui.centered(g, font, "Update " + UpdateCheck.newer + " is available on Discord", width / 2, height - 40, 0xFFFFD040);
         }
-        g.text(font, "v1.13.0 by RealMatrixBD", 6, height - 12, 0x90FFFFFF);
+        g.text(font, "v1.15.0 by RealMatrixBD", 6, height - 12, 0x90FFFFFF);
     }
 
     @Override

@@ -25,7 +25,7 @@ public class KeybindScreen extends Screen {
         Fx.begin(g, width, height, opened);
         int x = width / 2 - 100;
         int y = height / 2 - 50;
-        Ui.round(g, x, y, 200, 130, 0xF0121219);
+        Ui.round(g, x, y, 200, 154, Settings.panel());
         Ui.centered(g, font, "Keybinds (click, then press a key)", width / 2, y + 10, Ui.WHITE);
         Ui.button(g, font, x + 10, y + 30, 180, 22,
                 "Open menu: " + (waiting == 0 ? "..." : name(Settings.menuKey)), mouseX, mouseY);
@@ -33,6 +33,7 @@ public class KeybindScreen extends Screen {
                 "Zoom: " + (waiting == 1 ? "..." : name(Settings.zoomKey)), mouseX, mouseY);
         Ui.button(g, font, x + 10, y + 90, 180, 22,
                 "Freelook: " + (waiting == 2 ? "..." : name(Settings.freelookKey)), mouseX, mouseY);
+        Ui.button(g, font, x + 10, y + 120, 180, 22, "Command macros", mouseX, mouseY);
         Fx.end(g);
     }
 
@@ -43,6 +44,7 @@ public class KeybindScreen extends Screen {
         if (Ui.in(event.x(), event.y(), x, y + 30, 180, 22)) waiting = 0;
         if (Ui.in(event.x(), event.y(), x, y + 60, 180, 22)) waiting = 1;
         if (Ui.in(event.x(), event.y(), x, y + 90, 180, 22)) waiting = 2;
+        if (Ui.in(event.x(), event.y(), x, y + 120, 180, 22)) minecraft.gui.setScreen(new MacroScreen());
         return true;
     }
 

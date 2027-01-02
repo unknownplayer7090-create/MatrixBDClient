@@ -27,6 +27,7 @@ public class LauncherScreen extends Screen {
         Ui.button(g, font, cx - 44, cy + 4, 88, 20, "Mods", mouseX, mouseY);
         Ui.button(g, font, cx + 48, cy + 4, 64, 20, "Settings", mouseX, mouseY);
         Ui.button(g, font, cx - 44, cy + 30, 88, 20, "Tools", mouseX, mouseY);
+        Ui.button(g, font, cx + 48, cy + 30, 64, 20, "Cosmetics", mouseX, mouseY);
         Fx.end(g);
     }
 
@@ -50,6 +51,10 @@ public class LauncherScreen extends Screen {
         }
         if (event.button() == 0 && Ui.in(event.x(), event.y(), cx - 44, y + 26, 88, 20)) {
             minecraft.gui.setScreen(new ToolsScreen());
+            return true;
+        }
+        if (event.button() == 0 && Ui.in(event.x(), event.y(), cx + 48, y + 26, 64, 20)) {
+            minecraft.gui.setScreen(new CosmeticsScreen(this));
             return true;
         }
         return super.mouseClicked(event, doubleClick);

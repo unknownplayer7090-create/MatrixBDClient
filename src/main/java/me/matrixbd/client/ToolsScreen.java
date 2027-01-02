@@ -64,7 +64,7 @@ public class ToolsScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         Fx.begin(g, width, height, opened);
-        Ui.round(g, width / 2 - 150, height / 2 - 108, 300, 216, 0xF0121219);
+        Ui.round(g, width / 2 - 150, height / 2 - 108, 300, 216, Settings.panel());
         Ui.centered(g, font, "Tools", width / 2, height / 2 - 98, Settings.accent());
         String[] buttons = buttons();
         for (int i = 0; i < buttons.length; i++) {

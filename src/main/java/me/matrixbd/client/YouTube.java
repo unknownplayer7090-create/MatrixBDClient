@@ -25,7 +25,9 @@ final class YouTube {
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build();
     private static final Pattern LINK = Pattern.compile("(?:v=|live/|youtu\\.be/|shorts/|^)([A-Za-z0-9_-]{11})(?:[?&#/]|$)");
 
-    static volatile String likes = "-";
+    static volatile String likes = "-", viewers = "-", subscribers = "-";
+    static volatile long startedAt;
+    private static volatile long nextSubs;
     static volatile String status = "Not connected";
     static volatile List<String> chat = List.of();
     private static volatile String chatId = "", pageToken = "";
@@ -47,7 +49,9 @@ final class YouTube {
     }
 
     static void restart() {
-        likes = "-";
+        likes = viewers = subscribers = "-";
+        startedAt = 0;
+        nextSubs = 0;
         status = "Connecting...";
         chat = List.of();
         chatId = "";
@@ -56,7 +60,8 @@ final class YouTube {
     }
 
     static void tick() {
-        if (!Settings.youtubeUnlocked || !(Mod.YT_LIKES.on || Mod.YT_CHAT.on)) return;
+        if (!Settings.youtubeUnlocked || !(Mod.YT_LIKES.on || Mod.YT_CHAT.on || Mod.YT_VIEWERS.on
+                || Mod.YT_SUBS.on || Mod.YT_GOAL.on || Mod.YT_UPTIME.on)) return;
         if (Settings.apiKey.isEmpty() || Settings.videoId.isEmpty()) {
             status = "Add API key and live link";
             return;
@@ -65,7 +70,7 @@ final class YouTube {
         if (!busyVideo && now >= nextVideo) {
             busyVideo = true;
             nextVideo = now + 30_000;
-            get("videos?part=statistics,liveStreamingDetails&id=" + Settings.videoId, YouTube::readVideo,
+            get("videos?part=snippet,statistics,liveStreamingDetails&id=" + Settings.videoId, YouTube::readVideo,
                     () -> busyVideo = false);
         }
         if (Mod.YT_CHAT.on && !chatId.isEmpty() && !busyChat && now >= nextChat) {
@@ -113,8 +118,24 @@ final class YouTube {
         JsonObject stats = video.getAsJsonObject("statistics");
         likes = stats.has("likeCount") ? stats.get("likeCount").getAsString() : "hidden";
         JsonObject live = video.getAsJsonObject("liveStreamingDetails");
+        viewers = live != null && live.has("concurrentViewers") ? live.get("concurrentViewers").getAsString() : "-";
+        startedAt = live != null && live.has("actualStartTime") && !live.has("actualEndTime")
+                ? java.time.Instant.parse(live.get("actualStartTime").getAsString()).toEpochMilli() : 0;
+        // the subscriber count changes slowly, so it is asked every 5 minutes only
+        if (Mod.YT_SUBS.on && System.currentTimeMillis() >= nextSubs) {
+            nextSubs = System.currentTimeMillis() + 300_000;
+            String channel = video.getAsJsonObject("snippet").get("channelId").getAsString();
+            get("channels?part=statistics&id=" + channel, YouTube::readChannel, () -> { });
+        }
         chatId = live != null && live.has("activeLiveChatId") ? live.get("activeLiveChatId").getAsString() : "";
         status = chatId.isEmpty() ? "Connected (no live chat now)" : "Connected";
+    }
+
+    private static void readChannel(JsonObject json) {
+        JsonObject stats = json.getAsJsonArray("items").get(0).getAsJsonObject().getAsJsonObject("statistics");
+        String count = stats.has("subscriberCount") ? stats.get("subscriberCount").getAsString() : "hidden";
+        if (!subscribers.equals("-") && !subscribers.equals(count)) Tools.popup("Subscribers: " + count);
+        subscribers = count;
     }
 
     private static void readChat(JsonObject json) {

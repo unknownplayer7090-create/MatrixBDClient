@@ -31,7 +31,7 @@ public class WaypointScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         Fx.begin(g, width, height, opened);
-        Ui.round(g, width / 2 - 132, height / 2 - 108, 264, 216, 0xF0121219);
+        Ui.round(g, width / 2 - 132, height / 2 - 108, 264, 216, Settings.panel());
         Ui.centered(g, font, "Waypoints (type a name, then Add)", width / 2, height / 2 - 98, Settings.accent());
         Ui.button(g, font, width / 2 + 46, height / 2 - 80, 74, 18, "Add here", mouseX, mouseY);
         if (minecraft.player == null) {
@@ -49,6 +49,7 @@ public class WaypointScreen extends Screen {
             Ui.button(g, font, width / 2 + 76, rowY(i) + 2, 44, 18, "Delete", mouseX, mouseY);
         }
         Ui.button(g, font, width / 2 - 40, height / 2 + 82, 80, 18, "Back", mouseX, mouseY);
+        Ui.button(g, font, width / 2 + 46, height / 2 + 82, 80, 18, "Copy XYZ", mouseX, mouseY);
         super.extractRenderState(g, mouseX, mouseY, delta);
         Fx.end(g);
     }
@@ -57,6 +58,12 @@ public class WaypointScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (minecraft.player == null) return super.mouseClicked(event, doubleClick);
         List<Waypoints.Point> points = Waypoints.list(minecraft);
+        if (Ui.in(event.x(), event.y(), width / 2 + 46, height / 2 + 82, 80, 18)) {
+            minecraft.keyboardHandler.setClipboard(minecraft.player.getBlockX() + " "
+                    + minecraft.player.getBlockY() + " " + minecraft.player.getBlockZ());
+            Tools.popup("Position copied");
+            return true;
+        }
         if (Ui.in(event.x(), event.y(), width / 2 + 46, height / 2 - 80, 74, 18)) {
             if (points.stream().filter(p -> !p.name().equals("Death")).count() < Waypoints.MAX) {
                 // commas and semicolons separate the saved values, so they are removed from names

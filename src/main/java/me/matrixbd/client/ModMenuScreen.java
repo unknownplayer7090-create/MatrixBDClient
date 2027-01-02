@@ -82,8 +82,8 @@ public class ModMenuScreen extends Screen {
         g.pose().translate(width / 2f, height / 2f);
         g.pose().scale(fit(), fit());
         g.pose().translate(-width / 2f, -height / 2f);
-        Ui.round(g, x, y, SIDE - 4, H, 0xF00C0C12);
-        Ui.round(g, x + SIDE, y, W - SIDE, H, 0xEC121219);
+        Ui.round(g, x, y, SIDE - 4, H, Settings.panel());
+        Ui.round(g, x + SIDE, y, W - SIDE, H, Settings.panel());
         g.text(font, "MBD", x + 20, y + 10, accent);
         for (int i = 0; i < TABS.length; i++) {
             Ui.button(g, font, x + 3, y + 30 + i * 24, SIDE - 10, 20, TABS[i], mouseX, mouseY);

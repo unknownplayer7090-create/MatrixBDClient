@@ -273,6 +273,10 @@ final class Hud {
             case DATE -> java.time.LocalDate.now().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
             case FALL -> String.format("%.1f", (double) mc.player.fallDistance);
             case YT_LIKES -> YouTube.likes;
+            case YT_VIEWERS -> YouTube.viewers;
+            case YT_SUBS -> YouTube.subscribers;
+            case YT_GOAL -> YouTube.likes + " / " + Settings.likeGoal;
+            case YT_UPTIME -> YouTube.startedAt == 0 ? "-" : Tools.clock(System.currentTimeMillis() - YouTube.startedAt);
             case CRYSTALS -> String.valueOf(count(mc, Items.END_CRYSTAL));
             case OBSIDIAN -> String.valueOf(count(mc, Items.OBSIDIAN));
             case COBWEBS -> String.valueOf(count(mc, Items.COBWEB));
@@ -297,6 +301,9 @@ final class Hud {
             case STOPWATCH -> Tools.stopwatch();
             case TIMER -> Tools.timer();
             case DEATHS -> String.valueOf(Tools.deaths);
+            case BLOCKS_MINED -> String.valueOf(Settings.blocksMined);
+            case STONE_MINED -> String.valueOf(Settings.stoneMined);
+            case WOOD_MINED -> String.valueOf(Settings.woodMined);
             default -> "";
         };
     }

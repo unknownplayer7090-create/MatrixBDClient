@@ -26,6 +26,8 @@ public class MatrixBDClient implements ClientModInitializer {
     private final boolean[] keyWasDown = new boolean[Mod.values().length];
     private boolean sneaking, wasDead;
     private String server = "";
+    private long lastBreak = System.currentTimeMillis();
+    private final boolean[] macroDown = new boolean[2];
     private boolean shiftWasDown, sprinting, brightened;
     private Integer normalFov;
     private double lastX, lastZ;
@@ -35,6 +37,7 @@ public class MatrixBDClient implements ClientModInitializer {
         Mod.load();
         Waypoints.load();
         Combat.register();
+        Mining.register();
         UpdateCheck.start();
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!overlay) Tools.message(message.getString());
@@ -197,6 +200,18 @@ public class MatrixBDClient implements ClientModInitializer {
 
         Combat.tick(client);
         Tools.tick();
+
+        for (int i = 0; i < 2; i++) {
+            boolean down = Settings.macroKeys[i] > 0 && InputConstants.isKeyDown(client.getWindow(), Settings.macroKeys[i]);
+            if (down && !macroDown[i] && playing && !Settings.macroCommands[i].isEmpty()) {
+                client.player.connection.sendCommand(Settings.macroCommands[i]);
+            }
+            macroDown[i] = down;
+        }
+        if (System.currentTimeMillis() - lastBreak > 3_600_000) {
+            lastBreak = System.currentTimeMillis();
+            if (Mod.BREAK_REMINDER.on) Tools.popup("One hour played. Take a short break!");
+        }
 
         // A preset linked to a server loads when you join it
         String ip = client.level != null && client.getCurrentServer() != null ? client.getCurrentServer().ip : "";
