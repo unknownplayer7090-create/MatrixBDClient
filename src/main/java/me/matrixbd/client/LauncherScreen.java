@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 public class LauncherScreen extends Screen {
+    private final long opened = System.currentTimeMillis();
     private static final Identifier LOGO = Identifier.fromNamespaceAndPath("matrixbdclient", "logo.png");
 
     public LauncherScreen() {
@@ -17,6 +18,7 @@ public class LauncherScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        Fx.begin(g, width, height, opened);
         g.fill(0, 0, width, height, (Settings.menuDim * 255 / 100) << 24);
         int cx = width / 2;
         int cy = height / 2;
@@ -24,6 +26,7 @@ public class LauncherScreen extends Screen {
         Ui.button(g, font, cx - 112, cy + 4, 64, 20, "Edit HUD", mouseX, mouseY);
         Ui.button(g, font, cx - 44, cy + 4, 88, 20, "Mods", mouseX, mouseY);
         Ui.button(g, font, cx + 48, cy + 4, 64, 20, "Settings", mouseX, mouseY);
+        Fx.end(g);
     }
 
     @Override

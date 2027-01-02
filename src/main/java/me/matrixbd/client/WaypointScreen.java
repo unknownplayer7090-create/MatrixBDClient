@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 public class WaypointScreen extends Screen {
+    private final long opened = System.currentTimeMillis();
     private EditBox name;
 
     public WaypointScreen() {
@@ -29,10 +30,14 @@ public class WaypointScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        Fx.begin(g, width, height, opened);
         Ui.round(g, width / 2 - 132, height / 2 - 108, 264, 216, 0xF0121219);
         Ui.centered(g, font, "Waypoints (type a name, then Add)", width / 2, height / 2 - 98, Settings.accent());
         Ui.button(g, font, width / 2 + 46, height / 2 - 80, 74, 18, "Add here", mouseX, mouseY);
-        if (minecraft.player == null) return;
+        if (minecraft.player == null) {
+            Fx.end(g);
+            return;
+        }
         List<Waypoints.Point> points = Waypoints.list(minecraft);
         for (int i = 0; i < points.size(); i++) {
             Waypoints.Point p = points.get(i);
@@ -45,6 +50,7 @@ public class WaypointScreen extends Screen {
         }
         Ui.button(g, font, width / 2 - 40, height / 2 + 82, 80, 18, "Back", mouseX, mouseY);
         super.extractRenderState(g, mouseX, mouseY, delta);
+        Fx.end(g);
     }
 
     @Override

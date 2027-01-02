@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 
 /** Chat, menu blur and font. */
 public class ExtrasScreen extends Screen {
+    private final long opened = System.currentTimeMillis();
     public ExtrasScreen() {
         super(Component.literal("Chat and look"));
     }
@@ -38,12 +39,14 @@ public class ExtrasScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        Fx.begin(g, width, height, opened);
         Ui.round(g, width / 2 - 110, height / 2 - 112, 220, 224, 0xF0121219);
         Ui.centered(g, font, "Chat and look", width / 2, height / 2 - 100, Settings.accent());
         String[] rows = rows();
         for (int i = 0; i < rows.length; i++) {
             Ui.button(g, font, width / 2 - 95, rowY(i), 190, 21, rows[i], mouseX, mouseY);
         }
+        Fx.end(g);
     }
 
     @Override

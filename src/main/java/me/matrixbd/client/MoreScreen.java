@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 
 /** Ready-made presets and three presets of your own. */
 public class MoreScreen extends Screen {
+    private final long opened = System.currentTimeMillis();
     private static final String[] READY = {"PvP", "Survival", "BedWars", "Turn all off"};
     private String message = "Choose a preset";
 
@@ -32,6 +33,7 @@ public class MoreScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        Fx.begin(g, width, height, opened);
         int x = width / 2;
         Ui.round(g, x - 160, height / 2 - 100, 320, 200, 0xF0121219);
         Ui.centered(g, font, message, x, height / 2 - 88, Settings.accent());
@@ -48,6 +50,7 @@ public class MoreScreen extends Screen {
         Ui.button(g, font, x + 10, rowY(3), 140, 22, "Back", mouseX, mouseY);
         Ui.button(g, font, x - 150, rowY(4), 140, 22, "Copy my setup", mouseX, mouseY);
         Ui.button(g, font, x + 10, rowY(4), 140, 22, "Paste a setup", mouseX, mouseY);
+        Fx.end(g);
     }
 
     @Override

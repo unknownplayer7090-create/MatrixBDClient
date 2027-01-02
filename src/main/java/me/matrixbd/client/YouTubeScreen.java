@@ -7,6 +7,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public class YouTubeScreen extends Screen {
+    private final long opened = System.currentTimeMillis();
     private EditBox code;
     private String message = "Enter the unlock code";
 
@@ -37,6 +38,7 @@ public class YouTubeScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        Fx.begin(g, width, height, opened);
         Ui.round(g, width / 2 - 110, height / 2 - 100, 220, 200, 0xF0121219);
         Ui.centered(g, font, "YouTube Live", width / 2, height / 2 - 90, 0xFFFF4050);
         String info = Settings.youtubeUnlocked ? YouTube.status : message;
@@ -46,6 +48,7 @@ public class YouTubeScreen extends Screen {
             Ui.button(g, font, width / 2 - 90, rowY(i), 180, 20, buttons[i], mouseX, mouseY);
         }
         super.extractRenderState(g, mouseX, mouseY, delta);
+        Fx.end(g);
     }
 
     @Override

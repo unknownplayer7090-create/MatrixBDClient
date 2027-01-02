@@ -37,14 +37,24 @@ final class Ui {
     }
 
     static void button(GuiGraphicsExtractor g, Font font, int x, int y, int w, int h, String label, double mx, double my) {
-        boolean hover = in(mx, my, x, y, w, h);
-        round(g, x, y, w, h, hover ? 0xE02A2A3C : 0xB0141420);
-        if (hover) g.fill(x + 6, y + h - 1, x + w - 6, y + h, Settings.accent());
-        centered(g, font, label, x + w / 2, y + (h - 8) / 2, WHITE);
+        float hover = Fx.smooth(((long) x << 32) ^ (y * 31L + w), in(mx, my, x, y, w, h) ? 1f : 0f);
+        int grow = Math.round(hover * 3);
+        int rgb = Settings.accent() & 0xFFFFFF;
+        if (hover > 0.05f) round(g, x - grow - 1, y - 1, w + grow * 2 + 2, h + 2, ((int) (hover * 110) << 24) | rgb);
+        round(g, x - grow, y, w + grow * 2, h, hover > 0.5f ? 0xF02A2A40 : 0xC0141420);
+        // an underline grows from the middle and a shine runs across
+        int half = Math.round((w / 2f - 6) * hover);
+        g.fill(x + w / 2 - half, y + h - 1, x + w / 2 + half, y + h, 0xFF000000 | rgb);
+        if (hover > 0.5f) {
+            int shine = x + (int) ((System.currentTimeMillis() / 5) % (w + 40)) - 20;
+            if (shine > x && shine < x + w - 8) g.fill(shine, y + 1, shine + 8, y + h - 2, 0x22FFFFFF);
+        }
+        centered(g, font, label, x + w / 2, y + (h - 8) / 2 - Math.round(hover), WHITE);
     }
 
     static void toggle(GuiGraphicsExtractor g, int x, int y, boolean on) {
+        float t = Fx.smooth(((long) x << 40) ^ y, on ? 1f : 0f);
         round(g, x, y, 20, 10, on ? Settings.accent() : 0xFF45454F);
-        round(g, on ? x + 11 : x + 1, y + 1, 8, 8, WHITE);
+        round(g, x + 1 + Math.round(t * 10), y + 1, 8, 8, WHITE);
     }
 }

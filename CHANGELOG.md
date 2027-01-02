@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.10.0
+- Animations in all menus
+
 ## 1.9.0
 - New animated Optimize screen with FPS graph, sliders and presets
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "matrixbdclient",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "name": "Matrix BD Client",
   "icon": "assets/matrixbdclient/icon.png",
   "description": "FPS, CPS and coordinates on screen.",

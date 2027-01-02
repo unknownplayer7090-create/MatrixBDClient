@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 public class KeybindScreen extends Screen {
+    private final long opened = System.currentTimeMillis();
     private int waiting = -1; // 0 = menu key, 1 = zoom key
 
     public KeybindScreen() {
@@ -21,6 +22,7 @@ public class KeybindScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        Fx.begin(g, width, height, opened);
         int x = width / 2 - 100;
         int y = height / 2 - 50;
         Ui.round(g, x, y, 200, 130, 0xF0121219);
@@ -31,6 +33,7 @@ public class KeybindScreen extends Screen {
                 "Zoom: " + (waiting == 1 ? "..." : name(Settings.zoomKey)), mouseX, mouseY);
         Ui.button(g, font, x + 10, y + 90, 180, 22,
                 "Freelook: " + (waiting == 2 ? "..." : name(Settings.freelookKey)), mouseX, mouseY);
+        Fx.end(g);
     }
 
     @Override

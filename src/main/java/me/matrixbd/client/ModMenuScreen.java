@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.List;
 
 public class ModMenuScreen extends Screen {
+    private final long opened = System.currentTimeMillis();
     private static final int W = 400, H = 230, SIDE = 62, PER_PAGE = 15;
     private static final String[] TABS = {"Presets", "Mods", "Optimize", "YouTube", "Waypoint"};
     private static final String[] CATEGORIES = {"All", "HUD", "Combat", "Utility", "World", "Items"};
@@ -20,6 +21,7 @@ public class ModMenuScreen extends Screen {
     private String category = "All", search = "";
     private boolean searching;
     private int scroll, dragging = -1;
+    private long cardsShown = System.currentTimeMillis();
 
     public ModMenuScreen(boolean settings) {
         super(Component.literal("Matrix BD Client"));
@@ -71,6 +73,7 @@ public class ModMenuScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        Fx.begin(g, width, height, opened);
         int x = left(), y = top(), accent = Settings.accent();
         g.fill(0, 0, width, height, (Settings.menuDim * 255 / 100) << 24);
         mouseX = (int) localX(mouseX);
@@ -91,6 +94,7 @@ public class ModMenuScreen extends Screen {
         if (settingsPage) drawSettings(g, mouseX, mouseY);
         else drawMods(g, mouseX, mouseY, accent);
         g.pose().popMatrix();
+        Fx.end(g);
     }
 
     private void drawMods(GuiGraphicsExtractor g, int mouseX, int mouseY, int accent) {
@@ -112,6 +116,12 @@ public class ModMenuScreen extends Screen {
             Mod mod = mods.get(i);
             int cx = cardX(i), cy = cardY(i);
             boolean hover = Ui.in(mouseX, mouseY, cx, cy, 106, 31);
+            float in = Math.min(1f, Math.max(0f, (System.currentTimeMillis() - cardsShown - (i - scroll * 3) * 28L) / 220f));
+            float lift = Fx.smooth(-1000L - i, hover ? 1f : 0f);
+            cx += Math.round((1 - in) * (1 - in) * 50);
+            cy -= Math.round(lift * 2);
+            if (in <= 0) continue;
+            if (lift > 0.05f) Ui.round(g, cx - 1, cy - 1, 108, 33, ((int) (lift * 150) << 24) | (accent & 0xFFFFFF));
             Ui.round(g, cx, cy, 106, 31, hover ? 0xFF282836 : 0xFF1B1B25);
             g.text(font, font.plainSubstrByWidth(mod.label, 84), cx + 6, cy + 5, Ui.WHITE);
             gear(g, cx + 94, cy + 3, Ui.in(mouseX, mouseY, cx + 92, cy + 1, 13, 13) ? accent : Ui.GREY);
@@ -210,6 +220,7 @@ public class ModMenuScreen extends Screen {
             if (Ui.in(mx, my, x + SIDE + 4 + c * 55, y + 28, 52, 16)) {
                 category = CATEGORIES[c];
                 scroll = 0;
+                cardsShown = System.currentTimeMillis();
                 return true;
             }
         }
