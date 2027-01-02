@@ -28,17 +28,18 @@ public class ExtrasScreen extends Screen {
                 "Chat text opacity: " + percent(o.chatOpacity()),
                 "Chat background: " + percent(o.textBackgroundOpacity()),
                 "Menu blur: " + o.menuBackgroundBlurriness().get(),
-                "Custom font: " + (Settings.customFont ? "On" : "Off"), "Back"};
+                "Custom font: " + (Settings.customFont ? "On" : "Off"),
+                "HUD text shadow: " + (Settings.textShadow ? "On" : "Off"), "Back"};
     }
 
     private int rowY(int i) {
-        return height / 2 - 76 + i * 25;
+        return height / 2 - 84 + i * 24;
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        Ui.round(g, width / 2 - 110, height / 2 - 106, 220, 212, 0xF0121219);
-        Ui.centered(g, font, "Chat and look", width / 2, height / 2 - 94, Settings.accent());
+        Ui.round(g, width / 2 - 110, height / 2 - 112, 220, 224, 0xF0121219);
+        Ui.centered(g, font, "Chat and look", width / 2, height / 2 - 100, Settings.accent());
         String[] rows = rows();
         for (int i = 0; i < rows.length; i++) {
             Ui.button(g, font, width / 2 - 95, rowY(i), 190, 21, rows[i], mouseX, mouseY);
@@ -58,6 +59,7 @@ public class ExtrasScreen extends Screen {
                 case 3 -> step(o.textBackgroundOpacity());
                 case 4 -> o.menuBackgroundBlurriness().set((o.menuBackgroundBlurriness().get() + 2) % 12);
                 case 5 -> Settings.customFont = !Settings.customFont;
+                case 6 -> Settings.textShadow = !Settings.textShadow;
                 default -> {
                     minecraft.gui.setScreen(new ModMenuScreen(true));
                     return true;

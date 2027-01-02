@@ -89,8 +89,13 @@ final class Hud {
         g.pose().popMatrix();
     }
 
+    private static void text(GuiGraphicsExtractor g, Minecraft mc, String text, int x, int y, int color) {
+        g.text(mc.font, text, x, y, color, Settings.textShadow);
+    }
+
     private static int back(Mod m) {
-        return m.background ? Settings.hudBackground() : 0;
+        if (!m.background) return 0;
+        return m.opacity < 0 ? Settings.hudBackground() : ((m.opacity * 255 / 100) << 24) | 0x101020;
     }
 
     private static void drawBox(Mod m, GuiGraphicsExtractor g, Minecraft mc, boolean editing) {
@@ -121,18 +126,18 @@ final class Hud {
                     g.item(stack, x + 2, row + 1);
                     if (stack.isDamageableItem()) {
                         int percent = 100 - stack.getDamageValue() * 100 / stack.getMaxDamage();
-                        g.text(mc.font, String.valueOf(percent), x + 21, row + 5, percent < 25 ? 0xFFFF5050 : Ui.WHITE);
+                        text(g, mc, String.valueOf(percent), x + 21, row + 5, percent < 25 ? 0xFFFF5050 : Ui.WHITE);
                     }
                     row += 19;
                 }
             }
             case YT_CHAT -> {
                 Ui.round(g, x, y, w, 102, back(m));
-                g.text(mc.font, "LIVE CHAT", x + 5, y + 3, 0xFFFF4050);
+                text(g, mc, "LIVE CHAT", x + 5, y + 3, 0xFFFF4050);
                 List<String> chat = YouTube.chat;
-                if (chat.isEmpty()) g.text(mc.font, mc.font.plainSubstrByWidth(YouTube.status, w - 10), x + 5, y + 15, Ui.GREY);
+                if (chat.isEmpty()) text(g, mc, mc.font.plainSubstrByWidth(YouTube.status, w - 10), x + 5, y + 15, Ui.GREY);
                 for (int i = 0; i < chat.size(); i++) {
-                    g.text(mc.font, mc.font.plainSubstrByWidth(chat.get(i), w - 10), x + 5, y + 15 + i * 11, Ui.WHITE);
+                    text(g, mc, mc.font.plainSubstrByWidth(chat.get(i), w - 10), x + 5, y + 15 + i * 11, Ui.WHITE);
                 }
             }
             case WAYPOINTS -> {
@@ -140,10 +145,10 @@ final class Hud {
                 var points = new ArrayList<>(Waypoints.list(mc));
                 points.sort(java.util.Comparator.comparingInt(p -> p.distance(mc)));
                 Ui.round(g, x, y, w, 38, back(m));
-                if (points.isEmpty()) g.text(mc.font, "No waypoints yet", x + 5, y + 3, Ui.GREY);
+                if (points.isEmpty()) text(g, mc, "No waypoints yet", x + 5, y + 3, Ui.GREY);
                 for (int i = 0; i < Math.min(3, points.size()); i++) {
                     String line = points.get(i).name() + "  " + points.get(i).distance(mc) + "m";
-                    g.text(mc.font, mc.font.plainSubstrByWidth(line, w - 10), x + 5, y + 3 + i * 11, m.accent());
+                    text(g, mc, mc.font.plainSubstrByWidth(line, w - 10), x + 5, y + 3 + i * 11, Settings.colorAt(points.get(i).color()));
                 }
             }
             case EFFECTS -> {
@@ -159,13 +164,13 @@ final class Hud {
                 if (lines.isEmpty() && editing) lines.add("Potion Effects");
                 for (int i = 0; i < Math.min(4, lines.size()); i++) {
                     Ui.round(g, x, y + i * 13, w, 12, back(m));
-                    g.text(mc.font, lines.get(i), x + 5, y + i * 13 + 2, Ui.WHITE);
+                    text(g, mc, lines.get(i), x + 5, y + i * 13 + 2, Ui.WHITE);
                 }
             }
             default -> {
                 Ui.round(g, x, y, w, 12, back(m));
-                g.text(mc.font, m.label, x + 5, y + 2, m.accent());
-                g.text(mc.font, value(m, mc), x + 5 + mc.font.width(m.label + "  "), y + 2, Ui.WHITE);
+                text(g, mc, m.label, x + 5, y + 2, m.accent());
+                text(g, mc, value(m, mc), x + 5 + mc.font.width(m.label + "  "), y + 2, Ui.WHITE);
             }
         }
     }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.0
+- New animated Optimize screen with FPS graph, sliders and presets
+
+## 1.8.0
+- HUD text shadow, per-mod background opacity
+- Waypoint colors and Death Point
+- Copy and paste your setup
+
 ## 1.7.0
 - HUD snapping, first-time guide, waypoints
 - Removed item icons from mod cards

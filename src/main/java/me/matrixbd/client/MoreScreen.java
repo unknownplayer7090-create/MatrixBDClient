@@ -46,6 +46,8 @@ public class MoreScreen extends Screen {
             Ui.button(g, font, x + 106, rowY(i), 44, 22, "Save", mouseX, mouseY);
         }
         Ui.button(g, font, x + 10, rowY(3), 140, 22, "Back", mouseX, mouseY);
+        Ui.button(g, font, x - 150, rowY(4), 140, 22, "Copy my setup", mouseX, mouseY);
+        Ui.button(g, font, x + 10, rowY(4), 140, 22, "Paste a setup", mouseX, mouseY);
     }
 
     @Override
@@ -84,6 +86,15 @@ public class MoreScreen extends Screen {
                 message = "Preset " + (i + 1) + " loaded";
                 return true;
             }
+        }
+        if (Ui.in(mx, my, x - 150, rowY(4), 140, 22)) {
+            minecraft.keyboardHandler.setClipboard(Share.export());
+            message = "Setup copied. Send it to a friend";
+            return true;
+        }
+        if (Ui.in(mx, my, x + 10, rowY(4), 140, 22)) {
+            message = Share.apply(minecraft.keyboardHandler.getClipboard()) ? "Setup applied" : "No setup in clipboard";
+            return true;
         }
         if (Ui.in(mx, my, x + 10, rowY(3), 140, 22)) {
             minecraft.gui.setScreen(new ModMenuScreen(false));

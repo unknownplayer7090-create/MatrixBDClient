@@ -21,7 +21,7 @@ public class MatrixBDClient implements ClientModInitializer {
     private static final Identifier LOGO = Identifier.fromNamespaceAndPath("matrixbdclient", "logo.png");
     static boolean vanillaMenu;
     private final boolean[] keyWasDown = new boolean[Mod.values().length];
-    private boolean sneaking;
+    private boolean sneaking, wasDead;
     private boolean shiftWasDown, sprinting, brightened;
     private Integer normalFov;
     private double lastX, lastZ;
@@ -159,6 +159,10 @@ public class MatrixBDClient implements ClientModInitializer {
             client.options.keyShift.setDown(false);
             sneaking = false;
         }
+
+        boolean dead = client.player != null && client.level != null && client.player.isDeadOrDying();
+        if (dead && !wasDead && Mod.DEATH_POINT.on) Waypoints.addDeath(client);
+        wasDead = dead;
 
         YouTube.tick();
         if (client.player != null && client.level != null) Cosmetics.tick(client);

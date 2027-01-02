@@ -57,6 +57,7 @@ public enum Mod {
     NO_SCOREBOARD("Hide Scoreboard", "HUD", false),
     NO_FOG("No Fog", "World", false),
     WAYPOINTS("Waypoints", "World", false, 4, 215),
+    DEATH_POINT("Death Point", "World", true),
     FREELOOK("Freelook (hold key)", "Utility", false),
     SNEAK("Toggle Sneak", "Utility", false),
     LOW_ARMOR("Low Armor Alert", "Combat", false),
@@ -91,6 +92,7 @@ public enum Mod {
     float scale = 1f;
     int color = -1; // -1 = theme color
     boolean background = true;
+    int opacity = -1; // -1 = same as the HUD setting
     int key = 0; // 0 = no keybind
 
     Mod(String label, String category, boolean on, int x, int y) {
@@ -116,6 +118,7 @@ public enum Mod {
         scale = 1f;
         color = -1;
         background = true;
+        opacity = -1;
     }
 
     static void resetPositions() {
@@ -144,6 +147,7 @@ public enum Mod {
                 m.color = Math.max(-1, Math.min(4, Integer.parseInt(p.getProperty(m.name() + ".color", "-1"))));
                 m.background = Boolean.parseBoolean(p.getProperty(m.name() + ".background", "true"));
                 m.key = Integer.parseInt(p.getProperty(m.name() + ".key", "0"));
+                m.opacity = Math.max(-1, Math.min(100, Integer.parseInt(p.getProperty(m.name() + ".opacity", "-1"))));
             }
         } catch (Exception e) {
             System.err.println("Matrix BD Client: could not load settings: " + e);
@@ -161,6 +165,7 @@ public enum Mod {
             p.setProperty(m.name() + ".color", String.valueOf(m.color));
             p.setProperty(m.name() + ".background", String.valueOf(m.background));
             p.setProperty(m.name() + ".key", String.valueOf(m.key));
+            p.setProperty(m.name() + ".opacity", String.valueOf(m.opacity));
         }
         try (Writer w = Files.newBufferedWriter(file())) {
             p.store(w, "Matrix BD Client");

@@ -36,7 +36,9 @@ public class WaypointScreen extends Screen {
         List<Waypoints.Point> points = Waypoints.list(minecraft);
         for (int i = 0; i < points.size(); i++) {
             Waypoints.Point p = points.get(i);
-            g.text(font, p.name(), width / 2 - 120, rowY(i) + 2, Ui.WHITE);
+            g.text(font, p.name(), width / 2 - 120, rowY(i) + 2, Settings.colorAt(p.color()));
+            // click the square to change the color
+            Ui.round(g, width / 2 + 54, rowY(i) + 3, 16, 16, Settings.colorAt(p.color()));
             g.text(font, p.x() + " " + p.y() + " " + p.z() + "  (" + p.distance(minecraft) + "m)",
                     width / 2 - 120, rowY(i) + 12, Ui.GREY);
             Ui.button(g, font, width / 2 + 76, rowY(i) + 2, 44, 18, "Delete", mouseX, mouseY);
@@ -50,11 +52,11 @@ public class WaypointScreen extends Screen {
         if (minecraft.player == null) return super.mouseClicked(event, doubleClick);
         List<Waypoints.Point> points = Waypoints.list(minecraft);
         if (Ui.in(event.x(), event.y(), width / 2 + 46, height / 2 - 80, 74, 18)) {
-            if (points.size() < Waypoints.MAX) {
+            if (points.stream().filter(p -> !p.name().equals("Death")).count() < Waypoints.MAX) {
                 // commas and semicolons separate the saved values, so they are removed from names
                 String text = name.getValue().replaceAll("[,;]", "").trim();
                 points.add(new Waypoints.Point(text.isEmpty() ? "Point " + (points.size() + 1) : text,
-                        minecraft.player.getBlockX(), minecraft.player.getBlockY(), minecraft.player.getBlockZ()));
+                        minecraft.player.getBlockX(), minecraft.player.getBlockY(), minecraft.player.getBlockZ(), 0));
                 Waypoints.save(minecraft, points);
                 Mod.WAYPOINTS.on = true;
                 Mod.save();
@@ -63,6 +65,12 @@ public class WaypointScreen extends Screen {
             return true;
         }
         for (int i = 0; i < points.size(); i++) {
+            if (Ui.in(event.x(), event.y(), width / 2 + 54, rowY(i) + 3, 16, 16)) {
+                Waypoints.Point p = points.get(i);
+                points.set(i, new Waypoints.Point(p.name(), p.x(), p.y(), p.z(), (p.color() + 1) % 5));
+                Waypoints.save(minecraft, points);
+                return true;
+            }
             if (Ui.in(event.x(), event.y(), width / 2 + 76, rowY(i) + 2, 44, 18)) {
                 points.remove(i);
                 Waypoints.save(minecraft, points);
